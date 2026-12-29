@@ -80,7 +80,7 @@ r.post('/:id/close', requirePerm('maintenance.write'), async (req, res) => {
       const next = ['available', 'retired', 'disposed', 'reserved'].includes(assetStatus) ? assetStatus : m.prev_status || 'available';
       await t.run('UPDATE assets SET status = ?, updated_at = ? WHERE id = ?', [next === 'repair' ? 'available' : next, now(), m.asset_id]);
     }
-    await logActivity(req, 'maintenance', 'assets', m.asset_id, `Zamknięto zgłoszenie: ${m.title}${data.cost ? ` (koszt ${data.cost})` : ''}`, t);
+    await logActivity(req, 'maintenance', 'assets', m.asset_id, `Zamknięto zgłoszenie: ${m.title}`, t);
   });
   res.json(await getOne(m.id));
 });

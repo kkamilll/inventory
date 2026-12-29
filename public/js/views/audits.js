@@ -1,19 +1,22 @@
-import { get, post, put, del, esc, can, date, datetime, state, statusBadge, download, openWindow, CONDITION } from '../core.js';
-import { renderTable, formModal, confirmDialog, toast, toastError, modal, debounce } from '../ui.js';
+import { get, post, put, del, esc, can, date, datetime, download, openWindow, CONDITION } from '../core.js';
+import { renderTable, bindTable, formModal, confirmDialog, toast, toastError, modal, debounce } from '../ui.js';
 import { scannerInput, beep } from '../scanner.js';
 
 // ---------- Kolejka skanów offline ----------
 const QKEY = 'inv-scan-queue';
 const readQueue = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '[]'); } catch { return []; } };
 const writeQueue = (q) => localStorage.setItem(QKEY, JSON.stringify(q));
-/** Wysyła zaległe skany. Skany odrzucone przez serwer (np. spis już zamknięty) są pomijane. */
+/** Wysyła zaległe skany. Pomija tylko te, które serwer odrzucił na stałe (np. spis już zamknięty). */
 async function flushQueue() {
   const q = readQueue();
   if (!q.length || !navigator.onLine) return 0;
   const rest = [];
   let sent = 0;
   for (const it of q) {
-    try { await post(`/audits/${it.audit}/scan`, { code: it.code }); sent++; } catch (e) { if (e instanceof TypeError) rest.push(it); }
+    try { await post(`/audits/${it.audit}/scan`, { code: it.code }); sent++; } catch (e) {
+      // brak sieci, wygasła sesja, limit lub awaria serwera - skan zostaje w kolejce
+      if (!e.status || e.status === 401 || e.status === 429 || e.status >= 500) rest.push(it);
+    }
   }
   writeQueue(rest);
   return sent;
@@ -24,7 +27,7 @@ function progress(a) {
   return `<div class="row" style="flex-wrap:nowrap"><div class="progress" style="width:120px"><div style="width:${pct}%"></div></div><span class="small">${a.found_count}/${a.expected_count} (${pct}%)</span></div>`;
 }
 
-export async function list(el, ctx) {
+export async function list(el) {
   const rows = await get('/audits?status=all');
   el.innerHTML = `
   <div class="page-head"><div><h1>Inwentaryzacja</h1><div class="muted">Spisy z natury: skanuj kody i porównuj stan faktyczny z ewidencją</div></div>
@@ -37,6 +40,7 @@ export async function list(el, ctx) {
     { key: 'status', label: 'Status', render: (a) => (a.status === 'open' ? '<span class="badge primary">w toku</span>' : `<span class="badge ok">zamknięta</span>${a.applied ? ' <span class="badge">rozliczona</span>' : ''}`) },
     { key: 'created_at', label: 'Rozpoczęto', render: (a) => `${date(a.created_at)}<div class="small muted">${esc(a.created_by || '')}</div>`, hideSm: true },
   ], rows, { rowLink: (a) => '#/audits/' + a.id, empty: 'Nie przeprowadzono jeszcze żadnej inwentaryzacji', emptyIcon: '✅' })}</div>`;
+  bindTable(el.querySelector('.card'));
   el.querySelector('[data-act=new]')?.addEventListener('click', () => newAudit());
 }
 

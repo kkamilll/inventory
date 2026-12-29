@@ -2,7 +2,7 @@
 // Materiały eksploatacyjne / magazyn: stany, przyjęcia, wydania, alerty niskiego stanu.
 const crud = require('../crud');
 const { db } = require('../db');
-const { requirePerm } = require('../auth');
+const { requirePerm, can } = require('../auth');
 const { HttpError, uuid, now, insertSql, logActivity } = require('../util');
 
 module.exports = crud({
@@ -15,6 +15,12 @@ module.exports = crud({
     CASE WHEN t.min_quantity IS NOT NULL AND t.quantity <= t.min_quantity THEN 1 ELSE 0 END AS low
     FROM consumables t LEFT JOIN branches b ON b.id = t.branch_id LEFT JOIN locations l ON l.id = t.location_id
     LEFT JOIN suppliers s ON s.id = t.supplier_id`,
+  // cena tylko dla ról z dostępem do finansów
+  mapRow: (row, req) => {
+    if (can(req.user, 'finance.view')) return row;
+    const { unit_price, ...out } = row;
+    return out;
+  },
   fields: {
     name: { type: 'string', required: true, label: 'Nazwa' }, sku: 'string', group_name: 'string', unit: 'string',
     min_quantity: 'number', unit_price: 'number', branch_id: 'string', location_id: 'string', supplier_id: 'string', notes: 'string',

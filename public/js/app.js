@@ -144,11 +144,6 @@ async function route() {
   }
 }
 
-export function navigate(hash) {
-  if (location.hash === hash) route(); else location.hash = hash;
-}
-export const refresh = () => route();
-
 // ---------- Logowanie ----------
 function renderLogin(message, okMessage) {
   layoutAbort?.abort();

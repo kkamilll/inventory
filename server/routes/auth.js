@@ -1,8 +1,9 @@
 'use strict';
 const express = require('express');
+const config = require('../config');
 const { db } = require('../db');
 const {
-  verifyPassword, hashPassword, validatePassword, issueToken, issueResetToken, verifyResetToken,
+  verifyPassword, fakeVerify, hashPassword, validatePassword, issueToken, issueResetToken, verifyResetToken,
   setSessionCookie, clearSessionCookie, authenticate, publicUser,
   loginLimiter, resetLoginLimiter, checkAccountLockout, recordFailedLogin, resetAccountLockout,
 } = require('../auth');
@@ -17,6 +18,7 @@ r.post('/login', loginLimiter, async (req, res) => {
   const password = String(req.body?.password || '');
   checkAccountLockout(email);
   const user = email ? await db.get('SELECT * FROM users WHERE LOWER(email) = ?', [email]) : null;
+  if (!user) fakeVerify(password);
   if (!user || !verifyPassword(password, user.password_hash)) {
     recordFailedLogin(email);
     throw new HttpError(401, 'Nieprawidłowy e-mail lub hasło');
@@ -64,12 +66,15 @@ r.post('/forgot-password', loginLimiter, async (req, res) => {
   if (!smtpConfigured()) throw new HttpError(400, 'Reset hasła przez e-mail wymaga konfiguracji SMTP. Poproś administratora o zmianę hasła.');
   const email = String(req.body?.email || '').trim().toLowerCase();
   if (!email) throw new HttpError(400, 'Podaj adres e-mail');
+  const s = await getSettings();
+  // Adres linku tylko z konfiguracji. Nagłówek Host podaje klient, więc link mógłby prowadzić na obcą stronę.
+  const base = (s.app_url || config.appUrl || (config.production ? '' : `http://localhost:${config.port}`)).replace(/\/+$/, '');
+  if (!base) throw new HttpError(400, 'Reset hasła przez e-mail wymaga publicznego adresu aplikacji (Ustawienia lub zmienna APP_URL).');
   const user = await db.get('SELECT * FROM users WHERE LOWER(email) = ? AND active = 1', [email]);
   if (user) {
-    const s = await getSettings();
-    const base = (s.app_url || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
     const link = `${base}/#/reset?token=${encodeURIComponent(issueResetToken(user))}`;
-    await sendMail({
+    // Bez czekania na wysyłkę: czas odpowiedzi i błąd poczty nie zdradzają, czy konto istnieje.
+    sendMail({
       to: user.email,
       subject: `Invento - reset hasła (${s.company_name})`,
       html: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111">
@@ -77,7 +82,7 @@ r.post('/forgot-password', loginLimiter, async (req, res) => {
         <p><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px">Ustaw nowe hasło</a></p>
         <p style="color:#666;font-size:12px">Link jest ważny 30 minut i jednorazowy. Jeśli to nie Ty prosiłeś o reset, zignoruj tę wiadomość.</p></div>`,
       text: `Ustaw nowe hasło (link ważny 30 min): ${link}`,
-    });
+    }).catch((e) => console.error('[mail] reset hasła:', e.message));
     await logActivity(user, 'update', 'users', user.id, 'Wysłano link do resetu hasła');
   }
   // Zawsze zwracamy ok, żeby nie ujawniać, czy konto istnieje w systemie.

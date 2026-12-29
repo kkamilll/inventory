@@ -1,7 +1,7 @@
 // Okna akcji używane w wielu widokach.
 import { state, get, post, put, api, del, esc, can, qs, today, statusBadge, MANUAL_STATUSES, STATUS, CONDITION, OWNERSHIP, MAINT_KIND, openWindow, invalidateLookups, loadLookups, date } from './core.js';
 import { signaturePad } from './signature.js';
-import { modal, formModal, toast, renderFields, bindForm, readForm, debounce, confirmDialog, pickFile } from './ui.js';
+import { formModal, toast, debounce, confirmDialog, pickFile } from './ui.js';
 
 const condOpts = Object.entries(CONDITION);
 

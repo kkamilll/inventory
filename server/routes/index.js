@@ -12,9 +12,9 @@ r.get('/health', async (req, res) => {
 });
 r.use('/auth', require('./auth'));
 r.use('/attachments', authenticate, require('./attachments'));
+r.use(authenticate); // przed wczytaniem treści - niezalogowani nie wyślą dużych plików
 const json = express.json({ limit: '25mb' });
 r.use((req, res, next) => (req.path === '/admin/restore' ? next() : json(req, res, next)));
-r.use(authenticate);
 r.use('/', require('./dictionaries'));
 r.use('/assets', require('./assets'));
 r.use('/assignments', require('./assignments'));

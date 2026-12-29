@@ -86,7 +86,7 @@ export function formModal({ title, fields, values = {}, submitLabel = 'Zapisz', 
 }
 
 // ---------- Formularze ----------
-function refOptions(ref, value, f) {
+function refOptions(ref, value) {
   const lk = state.lookups || {};
   let list = lk[ref] || [];
   if (ref === 'employees') list = list.filter((e) => e.active || e.id === value);
@@ -109,7 +109,7 @@ export function renderFields(fields, values = {}) {
     let input;
     if (f.type === 'textarea') input = `<textarea ${attrs} rows="${f.rows || 3}">${esc(v)}</textarea>`;
     else if (f.type === 'select' || f.ref) {
-      const opts = f.ref ? refOptions(f.ref, v, f) : (typeof f.options === 'function' ? f.options() : f.options || []);
+      const opts = f.ref ? refOptions(f.ref, v) : (typeof f.options === 'function' ? f.options() : f.options || []);
       const norm = (Array.isArray(opts) ? opts : Object.entries(opts)).map((o) => (Array.isArray(o) ? o : [o, o]));
       input = `<select ${attrs} ${f.filterBy ? `data-filter-by="${f.filterBy}"` : ''}>
         ${f.required && !f.emptyLabel ? '<option value="">- wybierz -</option>' : `<option value="">${esc(f.emptyLabel || '-')}</option>`}

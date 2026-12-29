@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const config = require('../config');
 const { db } = require('../db');
-const { requirePerm } = require('../auth');
+const { requirePerm, canSeeFile } = require('../auth');
 const { HttpError, uuid, now, logActivity } = require('../util');
 
 const r = express.Router();
@@ -15,7 +15,8 @@ const INLINE = /^(image\/(png|jpe?g|gif|webp)|application\/pdf)$/;
 r.get('/', async (req, res) => {
   const { entity, entity_id: entityId } = req.query;
   if (!ENTITIES.includes(entity) || !entityId) throw new HttpError(400, 'Nieprawidłowe parametry');
-  res.json(await db.all('SELECT * FROM attachments WHERE entity = ? AND entity_id = ? ORDER BY created_at DESC', [entity, entityId]));
+  const rows = await db.all('SELECT * FROM attachments WHERE entity = ? AND entity_id = ? ORDER BY created_at DESC', [entity, entityId]);
+  res.json(rows.filter((a) => canSeeFile(req.user, a)));
 });
 
 r.post('/', requirePerm('attachments.write', 'assets.write'),
@@ -37,6 +38,7 @@ r.post('/', requirePerm('attachments.write', 'assets.write'),
 r.get('/:id/file', async (req, res) => {
   const a = await db.get('SELECT * FROM attachments WHERE id = ?', [req.params.id]);
   if (!a) throw new HttpError(404, 'Nie znaleziono pliku');
+  if (!canSeeFile(req.user, a)) throw new HttpError(403, 'Brak dostępu do dokumentów');
   const file = path.join(config.uploadsDir, a.id);
   if (!fs.existsSync(file)) throw new HttpError(404, 'Plik nie istnieje na dysku');
   const inline = INLINE.test(a.mime || '') && req.query.download !== '1';

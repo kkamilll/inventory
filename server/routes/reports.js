@@ -3,7 +3,7 @@
 const express = require('express');
 const { db } = require('../db');
 const { requirePerm, can } = require('../auth');
-const { HttpError, today, addDays, monthsBetween, getSettings, sendCsv } = require('../util');
+const { HttpError, PUBLIC_ACTIVITY, today, addDays, monthsBetween, getSettings, sendCsv } = require('../util');
 const { STATUS_LABELS } = require('./assets');
 
 const r = express.Router();
@@ -13,6 +13,7 @@ r.get('/dashboard', async (req, res) => {
   const s = await getSettings();
   const warrantyDays = Number(s.warranty_alert_days) || 30;
   const leaseDays = Number(s.lease_alert_days) || 60;
+  const fin = can(req.user, 'finance.view');
   const one = async (sql, p = []) => (await db.get(sql, p)) || {};
   const [byStatus, totals, byCategory, byBranch, assignments, overdue, maintenance, audits, lowStock, warranties, leases, licenses, recent, monthly] = await Promise.all([
     db.all('SELECT status, CAST(COUNT(*) AS INTEGER) AS n FROM assets WHERE archived = 0 GROUP BY status'),
@@ -37,11 +38,10 @@ r.get('/dashboard', async (req, res) => {
     db.all(`SELECT a.id, a.tag, a.name, a.lease_end, a.lease_monthly, s.name AS lessor_name FROM assets a LEFT JOIN suppliers s ON s.id = a.lessor_id
       WHERE a.archived = 0 AND a.ownership = 'leased' AND a.lease_end >= ? AND a.lease_end <= ? ORDER BY a.lease_end LIMIT 50`, [t, addDays(t, leaseDays)]),
     db.all('SELECT id, name, valid_until FROM licenses WHERE valid_until >= ? AND valid_until <= ? ORDER BY valid_until LIMIT 50', [t, addDays(t, 60)]),
-    db.all('SELECT * FROM activity ORDER BY at DESC LIMIT 12'),
+    db.all(`SELECT * FROM activity ${can(req.user, 'users.manage') ? '' : 'WHERE ' + PUBLIC_ACTIVITY} ORDER BY at DESC LIMIT 12`),
     db.all(`SELECT SUBSTR(created_at, 1, 7) AS month, CAST(COUNT(*) AS INTEGER) AS n FROM assets
       WHERE created_at >= ? GROUP BY SUBSTR(created_at, 1, 7) ORDER BY month`, [addDays(t, -365)]),
   ]);
-  const fin = can(req.user, 'finance.view');
   res.json({
     by_status: Object.fromEntries(byStatus.map((x) => [x.status, x.n])),
     total: byStatus.reduce((s, x) => s + x.n, 0),
@@ -103,8 +103,7 @@ const REPORTS = {
         CAST(COUNT(a.id) AS INTEGER) AS count, COALESCE(SUM(a.purchase_price), 0) AS value
         FROM employees e JOIN assets a ON a.employee_id = e.id LEFT JOIN branches b ON b.id = e.branch_id
         GROUP BY e.id, e.first_name, e.last_name, e.department, b.name ORDER BY count DESC, employee`);
-      const tags = await db.all('SELECT employee_id, tag FROM assets WHERE employee_id IS NOT NULL ORDER BY tag');
-      return { columns: [{ key: 'employee', label: 'Pracownik' }, { key: 'department', label: 'Dział' }, { key: 'branch', label: 'Oddział' }, { key: 'count', label: 'Ilość' }, { key: 'value', label: 'Wartość', ...money, finance: true }], rows, extra: tags.length };
+      return { columns: [{ key: 'employee', label: 'Pracownik' }, { key: 'department', label: 'Dział' }, { key: 'branch', label: 'Oddział' }, { key: 'count', label: 'Ilość' }, { key: 'value', label: 'Wartość', ...money, finance: true }], rows };
     },
   },
   overdue: {

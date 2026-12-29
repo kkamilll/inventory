@@ -47,6 +47,12 @@ function verifyPassword(pw, stored) {
   const expected = Buffer.from(hash, 'hex');
   return expected.length === calc.length && crypto.timingSafeEqual(expected, calc);
 }
+// Porównanie z losowym skrótem, gdy konto nie istnieje - czas odpowiedzi nie zdradza, czy adres jest w bazie.
+let dummyHash;
+function fakeVerify(pw) {
+  dummyHash = dummyHash || hashPassword(crypto.randomBytes(16).toString('hex'));
+  verifyPassword(pw, dummyHash);
+}
 function validatePassword(pw) {
   if (!pw || String(pw).length < 8) throw new HttpError(400, 'Hasło musi mieć co najmniej 8 znaków');
 }
@@ -87,7 +93,9 @@ function readCookie(req, name) {
   const header = req.headers.cookie || '';
   for (const part of header.split(';')) {
     const i = part.indexOf('=');
-    if (i > 0 && part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim());
+    if (i > 0 && part.slice(0, i).trim() === name) {
+      try { return decodeURIComponent(part.slice(i + 1).trim()); } catch { return null; }
+    }
   }
   return null;
 }
@@ -107,6 +115,7 @@ async function authenticate(req, res, next) {
   let payload;
   try {
     payload = jwt.verify(token, config.jwtSecret);
+    if (payload.purpose) throw new Error('to nie jest token sesji'); // np. token z linku do resetu hasła
   } catch {
     return next(new HttpError(401, 'Sesja wygasła - zaloguj się ponownie'));
   }
@@ -116,6 +125,11 @@ async function authenticate(req, res, next) {
   if ((payload.tv || 0) !== (user.token_version || 0)) return next(new HttpError(401, 'Sesja została zakończona - zaloguj się ponownie'));
   req.user = user;
   next();
+}
+
+// Dokumenty (faktury, umowy) widzą tylko role z dostępem do finansów, zdjęcia - wszyscy.
+function canSeeFile(user, attachment) {
+  return can(user, 'finance.view') || /^image\//.test(attachment.mime || '');
 }
 
 function requirePerm(...perms) {
@@ -133,6 +147,10 @@ function csrf(req, res, next) {
 const attempts = new Map();
 const accountAttempts = new Map();
 const LOCKOUT_MS = 15 * 60 * 1000;
+function dropExpired(map) {
+  if (map.size <= 10000) return;
+  for (const [k, v] of map) if (v.reset <= Date.now()) map.delete(k);
+}
 
 function loginLimiter(req, res, next) {
   const key = req.ip;
@@ -143,7 +161,7 @@ function loginLimiter(req, res, next) {
   }
   if (!a || a.reset <= t) attempts.set(key, { count: 1, reset: t + LOCKOUT_MS });
   else a.count++;
-  if (attempts.size > 10000) attempts.clear();
+  dropExpired(attempts);
   next();
 }
 function resetLoginLimiter(req) {
@@ -162,14 +180,14 @@ function recordFailedLogin(email) {
   const a = accountAttempts.get(email);
   if (!a || a.reset <= t) accountAttempts.set(email, { count: 1, reset: t + LOCKOUT_MS });
   else a.count++;
-  if (accountAttempts.size > 10000) accountAttempts.clear();
+  dropExpired(accountAttempts);
 }
 function resetAccountLockout(email) {
   if (email) accountAttempts.delete(email);
 }
 
 module.exports = {
-  ROLES, can, permissionsOf, hashPassword, verifyPassword, validatePassword, issueToken, issueResetToken, verifyResetToken,
+  ROLES, can, canSeeFile, hashPassword, verifyPassword, fakeVerify, validatePassword, issueToken, issueResetToken, verifyResetToken,
   setSessionCookie, clearSessionCookie, authenticate, requirePerm, csrf, publicUser,
   loginLimiter, resetLoginLimiter, checkAccountLockout, recordFailedLogin, resetAccountLockout,
 };

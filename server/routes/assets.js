@@ -2,7 +2,7 @@
 const express = require('express');
 const QRCode = require('qrcode');
 const { db } = require('../db');
-const { requirePerm, can } = require('../auth');
+const { requirePerm, can, canSeeFile } = require('../auth');
 const {
   HttpError, uuid, now, today, addDays, pick, insertSql, updateSql, logActivity, getSettings, setSetting,
   sendCsv, parseCsv, esc, inList, likeParam, ids,
@@ -10,7 +10,6 @@ const {
 
 const r = express.Router();
 
-const STATUSES = ['available', 'assigned', 'reserved', 'repair', 'transit', 'lost', 'retired', 'disposed'];
 const MANUAL_STATUSES = ['available', 'reserved', 'repair', 'lost', 'retired', 'disposed'];
 const LOCKED_STATUSES = ['assigned', 'transit'];
 const CONDITIONS = ['new', 'good', 'fair', 'damaged', 'broken'];
@@ -192,6 +191,7 @@ r.post('/import', requirePerm('import'), async (req, res) => {
     }
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
+      await t.exec('SAVEPOINT import_row'); // błąd jednego wiersza nie przerywa całego importu (PostgreSQL)
       try {
         const name = get(row, 'name');
         if (!name) throw new Error('brak nazwy');
@@ -231,8 +231,9 @@ r.post('/import', requirePerm('import'), async (req, res) => {
         });
         for (const k of Object.keys(data)) if (data[k] === null || Number.isNaN(data[k])) delete data[k];
         const tag = get(row, 'tag');
-        const existing = tag ? await t.get('SELECT id FROM assets WHERE tag = ?', [tag]) : null;
+        const existing = tag ? await t.get('SELECT id, status FROM assets WHERE tag = ?', [tag]) : null;
         if (existing) {
+          if (LOCKED_STATUSES.includes(existing.status)) delete data.status; // wydany lub w transporcie
           data.updated_at = now();
           await t.run(...updateSql('assets', data, existing.id));
           result.updated++;
@@ -244,8 +245,11 @@ r.post('/import', requirePerm('import'), async (req, res) => {
           result.created++;
         }
       } catch (e) {
+        await t.exec('ROLLBACK TO SAVEPOINT import_row');
+        for (const k of Object.keys(cache)) delete cache[k]; // cofnięte mogły zostać też nowe słowniki
         result.errors.push({ row: i + 2, error: e.message });
       }
+      await t.exec('RELEASE SAVEPOINT import_row');
     }
     if (dry) throw Object.assign(new Error('dry-run'), { dryRun: true });
     await logActivity(req, 'import', 'assets', null, `Import CSV: ${result.created} nowych, ${result.updated} zaktualizowanych`, t);
@@ -257,7 +261,7 @@ r.post('/import', requirePerm('import'), async (req, res) => {
 function normalizeCode(code) {
   let c = String(code || '').trim();
   const m = c.match(/\/a\/([^/?#\s]+)/);
-  if (m) c = decodeURIComponent(m[1]);
+  if (m) { try { c = decodeURIComponent(m[1]); } catch { c = m[1]; } }
   return c;
 }
 async function findByCode(code, t = db) {
@@ -383,7 +387,7 @@ r.get('/:id', async (req, res) => {
     db.all(`SELECT i.found, i.expected, i.scanned_at, au.id AS audit_id, au.name AS audit_name, au.status AS audit_status
       FROM audit_items i JOIN audits au ON au.id = i.audit_id WHERE i.asset_id = ? ORDER BY au.created_at DESC`, [a.id]),
   ]);
-  res.json({ asset: a, assignments, maintenance: can(req.user, 'finance.view') ? maintenance : maintenance.map(({ cost, ...m }) => m), transfers, activity, attachments, audits });
+  res.json({ asset: a, assignments, maintenance: can(req.user, 'finance.view') ? maintenance : maintenance.map(({ cost, ...m }) => m), transfers, activity, attachments: attachments.filter((f) => canSeeFile(req.user, f)), audits });
 });
 
 r.get('/:id/qr.svg', async (req, res) => {
@@ -454,8 +458,5 @@ r.delete('/:id', requirePerm('assets.delete'), async (req, res) => {
 });
 
 module.exports = r;
-module.exports.getAsset = getAsset;
 module.exports.findByCode = findByCode;
 module.exports.STATUS_LABELS = STATUS_LABELS;
-module.exports.COLS = COLS;
-module.exports.FROM = FROM;

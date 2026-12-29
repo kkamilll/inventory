@@ -84,8 +84,10 @@ r.post('/', requirePerm('assignments.write'), async (req, res) => {
       if (a.archived) throw new HttpError(409, `${a.tag} jest w archiwum`);
       if (!['available', 'reserved'].includes(a.status)) throw new HttpError(409, `${a.tag} nie jest dostępny (status: ${a.status})`);
       const row = { ...data, id: uuid(), asset_id: a.id, condition_out: data.condition_out || a.condition_state, issued_by: req.user.name, created_at: now() };
+      // warunek na status w UPDATE: dwie osoby nie wydadzą tego samego sprzętu jednocześnie
+      const upd = await t.run("UPDATE assets SET status = 'assigned', employee_id = ?, updated_at = ? WHERE id = ? AND status IN ('available', 'reserved')", [emp.id, now(), a.id]);
+      if (!upd.changes) throw new HttpError(409, `${a.tag} został właśnie wydany komuś innemu`);
       await t.run(...insertSql('assignments', row));
-      await t.run('UPDATE assets SET status = ?, employee_id = ?, updated_at = ? WHERE id = ?', ['assigned', emp.id, now(), a.id]);
       await logActivity(req, 'assign', 'assets', a.id, `Wydano ${a.tag} → ${emp.first_name} ${emp.last_name}`, t);
       out.push(row.id);
     }

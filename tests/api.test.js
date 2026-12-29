@@ -1,45 +1,12 @@
 'use strict';
-// Testy integracyjne API na tymczasowej bazie SQLite.  Uruchom: npm test
+// Testy integracyjne API na tymczasowej bazie. Uruchom: npm test
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const os = require('os');
-const path = require('path');
-const fs = require('fs');
+const t = require('./helper');
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'inventory-test-'));
-process.env.DATA_DIR = tmp;
-// Domyślnie SQLite; aby przetestować PostgreSQL: TEST_DATABASE_URL=postgres://... npm test (baza musi być pusta)
-process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || '';
-process.env.ADMIN_EMAIL = 'admin@test.pl';
-process.env.ADMIN_PASSWORD = 'admin-test-123';
-
-let server, base, cookie = '';
-
-async function api(method, url, body, { raw = false, headers = {} } = {}) {
-  const res = await fetch(base + url, {
-    method,
-    headers: { 'X-Requested-With': 'inventory', Cookie: cookie, ...(body && !raw ? { 'Content-Type': 'application/json' } : {}), ...headers },
-    body: body ? (raw ? body : JSON.stringify(body)) : undefined,
-  });
-  const set = res.headers.get('set-cookie');
-  if (set) cookie = set.split(';')[0];
-  const ct = res.headers.get('content-type') || '';
-  const data = ct.includes('json') ? await res.json() : await res.text();
-  return { status: res.status, data };
-}
-
-before(async () => {
-  const { createApp } = require('../server/index');
-  const app = await createApp();
-  server = app.listen(0);
-  base = `http://127.0.0.1:${server.address().port}`;
-});
-after(async () => {
-  server.close();
-  const { db } = require('../server/db');
-  await db.close();
-  fs.rmSync(tmp, { recursive: true, force: true });
-});
+const { api } = t;
+before(t.start);
+after(t.stop);
 
 test('wymaga logowania i odrzuca złe hasło', async () => {
   assert.equal((await api('GET', '/api/assets')).status, 401);
@@ -50,7 +17,7 @@ test('wymaga logowania i odrzuca złe hasło', async () => {
 });
 
 test('CSRF: zapytanie modyfikujące bez nagłówka jest odrzucane', async () => {
-  const res = await fetch(base + '/api/branches', { method: 'POST', headers: { Cookie: cookie, 'Content-Type': 'application/json' }, body: '{"name":"x"}' });
+  const res = await fetch(t.base + '/api/branches', { method: 'POST', headers: { Cookie: t.cookie, 'Content-Type': 'application/json' }, body: '{"name":"x"}' });
   assert.equal(res.status, 403);
 });
 
@@ -168,21 +135,21 @@ test('raporty, pulpit, kopia zapasowa, uprawnienia', async () => {
 });
 
 test('nagłówki bezpieczeństwa (CSP)', async () => {
-  const res = await fetch(base + '/');
+  const res = await fetch(t.base + '/');
   assert.match(res.headers.get('content-security-policy'), /script-src 'self'/);
   assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
 });
 
 test('zmiana hasła unieważnia inne sesje, bieżąca zostaje', async () => {
   await api('POST', '/api/auth/login', { email: 'admin@test.pl', password: 'admin-test-123' });
-  const other = cookie; // „drugie urządzenie”
+  const other = t.cookie; // „drugie urządzenie”
   await api('POST', '/api/auth/login', { email: 'admin@test.pl', password: 'admin-test-123' });
   assert.equal((await api('POST', '/api/auth/password', { current: 'admin-test-123', next: 'nowe-haslo-123' })).status, 200);
   assert.equal((await api('GET', '/api/auth/me')).status, 200); // bieżąca sesja działa (nowe ciasteczko)
-  const mine = cookie;
-  cookie = other;
+  const mine = t.cookie;
+  t.cookie = other;
   assert.equal((await api('GET', '/api/auth/me')).status, 401); // stara sesja wylogowana
-  cookie = mine;
+  t.cookie = mine;
   await api('POST', '/api/auth/password', { current: 'nowe-haslo-123', next: 'admin-test-123' });
 });
 
@@ -232,7 +199,7 @@ test('załączniki: wysyłka, ochrona przed XSS (HTML jako attachment), pobieran
   // plik HTML nie może być serwowany jako text/html inline
   const up = await api('POST', `/api/attachments?entity=assets&entity_id=${asset.id}&name=test.html`, '<h1>hi</h1>', { raw: true, headers: { 'Content-Type': 'text/html' } });
   assert.equal(up.status, 201);
-  const fileRes = await fetch(base + `/api/attachments/${up.data.id}/file`, { headers: { Cookie: cookie } });
+  const fileRes = await fetch(t.base + `/api/attachments/${up.data.id}/file`, { headers: { Cookie: t.cookie } });
   assert.equal(fileRes.status, 200);
   assert.equal(fileRes.headers.get('content-type'), 'application/octet-stream');
   assert.match(fileRes.headers.get('content-disposition'), /^attachment;/);

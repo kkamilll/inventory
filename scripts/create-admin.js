@@ -14,7 +14,7 @@ const { uuid, now } = require('../server/util');
   await init();
   const existing = await db.get('SELECT id FROM users WHERE LOWER(email) = ?', [email.toLowerCase()]);
   if (existing) {
-    await db.run("UPDATE users SET password_hash = ?, role = 'admin', active = 1 WHERE id = ?", [hashPassword(password), existing.id]);
+    await db.run("UPDATE users SET password_hash = ?, role = 'admin', active = 1, token_version = token_version + 1 WHERE id = ?", [hashPassword(password), existing.id]);
     console.log(`Zaktualizowano konto ${email} (rola: admin, nowe hasło).`);
   } else {
     await db.run("INSERT INTO users (id, email, name, password_hash, role, active, created_at) VALUES (?, ?, ?, ?, 'admin', 1, ?)",

@@ -99,6 +99,9 @@ async function logActivity(reqOrUser, action, entity, entityId, summary, t = db)
   );
 }
 
+// Wpisy o kontach, logowaniach i ustawieniach widzi tylko administrator.
+const PUBLIC_ACTIVITY = "COALESCE(entity, '') NOT IN ('users', 'settings')";
+
 async function getSettings(t = db) {
   const rows = await t.all('SELECT key, value FROM settings');
   const s = { ...DEFAULT_SETTINGS };
@@ -134,7 +137,9 @@ const DEFAULT_SETTINGS = {
 // ---------- CSV ----------
 function csvCell(v) {
   if (v === null || v === undefined) return '';
-  const s = String(v);
+  let s = String(v);
+  // Tekst zaczynający się od = + - @ Excel uruchomiłby jako formułę; liczby i telefony zostają bez zmian.
+  if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s.,()-]+$/.test(s)) s = "'" + s;
   return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 function toCsv(columns, rows) {
@@ -170,7 +175,7 @@ function parseCsv(text) {
   const nonEmpty = rows.filter((r) => r.some((c) => c.trim() !== ''));
   if (!nonEmpty.length) return [];
   const header = nonEmpty[0].map((h) => h.trim());
-  return nonEmpty.slice(1).map((r) => Object.fromEntries(header.map((h, i) => [h, (r[i] ?? '').trim()])));
+  return nonEmpty.slice(1).map((r) => Object.fromEntries(header.map((h, i) => [h, (r[i] ?? '').trim().replace(/^'(?=[=+\-@])/, '')])));
 }
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -188,6 +193,6 @@ function ids(v) {
 }
 
 module.exports = {
-  HttpError, uuid, now, today, localDate, addDays, monthsBetween, pick, insertSql, updateSql,
-  logActivity, getSettings, setSetting, DEFAULT_SETTINGS, toCsv, sendCsv, parseCsv, esc, inList, likeParam, ids,
+  HttpError, uuid, now, today, addDays, monthsBetween, pick, insertSql, updateSql,
+  logActivity, PUBLIC_ACTIVITY, getSettings, setSetting, DEFAULT_SETTINGS, sendCsv, parseCsv, esc, inList, likeParam, ids,
 };

@@ -7,9 +7,11 @@ services:
     env_file: .env
     environment:
       NODE_ENV: production
+      HOST: 0.0.0.0        # wewnątrz kontenera zawsze stały adres i port
+      PORT: 3000
       DATABASE_URL: postgres://inventory:${POSTGRES_PASSWORD:?ustaw POSTGRES_PASSWORD w .env}@db:5432/inventory
     ports:
-      - "${PORT:-3000}:3000"
+      - "127.0.0.1:${PORT:-3000}:3000"   # tylko dla reverse proxy z HTTPS na tym samym serwerze
     volumes:
       - app-data:/app/data   # załączniki
     depends_on:

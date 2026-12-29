@@ -8,8 +8,8 @@ const { db } = require('../db');
 const { TABLES } = require('../schema');
 const { exportData, runBackup, listBackups, backupsDir, buildDigest, runDigest } = require('../jobs');
 const { smtpConfigured } = require('../mailer');
-const { requirePerm, ROLES, hashPassword, validatePassword, publicUser } = require('../auth');
-const { HttpError, uuid, now, today, pick, insertSql, updateSql, logActivity, getSettings, setSetting, DEFAULT_SETTINGS } = require('../util');
+const { requirePerm, can, ROLES, hashPassword, validatePassword, publicUser } = require('../auth');
+const { HttpError, uuid, now, today, pick, insertSql, updateSql, logActivity, PUBLIC_ACTIVITY, getSettings, setSetting, DEFAULT_SETTINGS } = require('../util');
 
 const r = express.Router();
 
@@ -49,7 +49,8 @@ r.get('/activity', async (req, res) => {
   if (req.query.q) { w.push('(LOWER(summary) LIKE ? OR LOWER(user_name) LIKE ?)'); p.push(`%${String(req.query.q).toLowerCase()}%`, `%${String(req.query.q).toLowerCase()}%`); }
   if (req.query.from) { w.push('at >= ?'); p.push(req.query.from); }
   if (req.query.to) { w.push('at <= ?'); p.push(req.query.to + 'T23:59:59'); }
-  const pageSize = Math.min(Number(req.query.page_size) || 100, 500);
+  if (!can(req.user, 'users.manage')) w.push(PUBLIC_ACTIVITY);
+  const pageSize = Math.min(Math.max(Number(req.query.page_size) || 100, 1), 500);
   const page = Math.max(Number(req.query.page) || 1, 1);
   const sql = w.length ? 'WHERE ' + w.join(' AND ') : '';
   const total = (await db.get(`SELECT CAST(COUNT(*) AS INTEGER) AS n FROM activity ${sql}`, p)).n;
@@ -86,7 +87,8 @@ r.put('/users/:id', requirePerm('users.manage'), async (req, res) => {
     validatePassword(req.body.password);
     data.password_hash = hashPassword(req.body.password);
     data.token_version = (u.token_version || 0) + 1; // reset hasła wylogowuje użytkownika wszędzie
-  }  if (Object.keys(data).length) await db.run(...updateSql('users', data, u.id));
+  }
+  if (Object.keys(data).length) await db.run(...updateSql('users', data, u.id));
   await logActivity(req, 'update', 'users', u.id, `Zmieniono użytkownika ${data.email || u.email}${data.password_hash ? ' (nowe hasło)' : ''}`);
   res.json(publicUser(await db.get('SELECT * FROM users WHERE id = ?', [u.id])));
 });

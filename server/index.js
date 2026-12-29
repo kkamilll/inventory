@@ -4,7 +4,7 @@ const path = require('path');
 const express = require('express');
 const config = require('./config');
 const { init, db } = require('./db');
-const { HttpError } = require('./util');
+const errorHandler = require('./errors');
 const { ensureAdmin } = require('./bootstrap');
 const { startScheduler } = require('./jobs');
 
@@ -39,31 +39,7 @@ async function createApp() {
     next();
   });
 
-  // Obsługa błędów
-  // eslint-disable-next-line no-unused-vars
-  app.use((err, req, res, next) => {
-    let status = err.status || err.statusCode || 500;
-    let message = err.message || 'Błąd serwera';
-    const msg = String(err.message || '');
-    if (err.code === '23505' || /UNIQUE constraint failed/.test(msg)) {
-      status = 409;
-      message = 'Rekord o takiej wartości już istnieje (np. numer inwentarzowy lub e-mail)';
-    } else if (err.code === '23503' || /FOREIGN KEY constraint failed/.test(msg)) {
-      status = 409;
-      message = 'Nie można wykonać operacji - rekord jest powiązany z innymi danymi';
-    } else if (err.type === 'entity.too.large') {
-      status = 413;
-      message = 'Plik lub dane są za duże';
-    } else if (err.type === 'entity.parse.failed') {
-      status = 400;
-      message = 'Nieprawidłowy format danych';
-    }
-    if (status >= 500) {
-      console.error(err);
-      if (config.production) message = 'Wewnętrzny błąd serwera';
-    }
-    res.status(status).json({ error: message, details: err instanceof HttpError ? err.details : undefined });
-  });
+  app.use(errorHandler);
   return app;
 }
 
