@@ -1,5 +1,17 @@
 # Wdrożenie i konfiguracja
 
+## Porównanie
+
+| | Na komputerze (teraz) | Własny serwer (VPS) | Render, Railway, Fly.io |
+| --- | --- | --- | --- |
+| Baza | SQLite | PostgreSQL | PostgreSQL |
+| Gdzie są dane | `data/inventory.db` | kontener z `docker-compose.yml` | usługa PostgreSQL platformy albo np. Neon, Supabase |
+| Załączniki i kopie | katalog `data/` | wolumen Dockera | trwały dysk, ścieżka w `DATA_DIR` |
+| HTTPS | niepotrzebny | Caddy | jest |
+| Zmiany w kodzie | nie | nie, wystarczy `DATABASE_URL` | nie, wystarczy `DATABASE_URL` |
+
+Lokalnie wystarcza SQLite, czyli jeden plik. PostgreSQL działa jako osobna usługa, więc baza przetrwa wymianę serwera aplikacji.
+
 ## Opcja A: serwer VPS z Dockerem (zalecana)
 
 ```bash

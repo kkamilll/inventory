@@ -54,7 +54,13 @@ Lokalnie nic nie trzeba ustawiać. Pełna lista zmiennych: [`.env.example`](.env
 
 ## Hosting
 
-Lokalnie działa na SQLite bez konfiguracji, na serwerze z PostgreSQL. Kroki i zmienne: [docs/hosting.md](docs/hosting.md).
+| | Gdzie | Baza | Co trzeba zrobić |
+| --- | --- | --- | --- |
+| **Teraz** | Na komputerze | SQLite | patrz Uruchomienie |
+| **Może być** | Własny serwer (VPS) | PostgreSQL | Docker, domena i HTTPS (Caddy) |
+| **Może być** | Render, Railway, Fly.io | PostgreSQL | podłączyć repozytorium, ustawić `DATABASE_URL`, dodać trwały dysk na załączniki |
+
+Krok po kroku i zmienne: [docs/hosting.md](docs/hosting.md).
 
 ## Bezpieczeństwo
 
