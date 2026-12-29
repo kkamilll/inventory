@@ -78,14 +78,14 @@ test('role bez finansów nie widzą cen, faktur ani dokumentów', async () => {
   const png = (await api('POST', url + '&name=foto.png', 'png', { raw: true, headers: { 'Content-Type': 'image/png' } })).data;
   const item = (await api('POST', '/api/consumables', { name: 'Toner', unit_price: 300 })).data;
   const ticket = (await api('POST', '/api/maintenance', { asset_id: asset.id, title: 'Naprawa' })).data;
-  await api('POST', `/api/maintenance/${ticket.id}/close`, { cost: 987 });
+  await api('POST', `/api/maintenance/${ticket.id}/close`, { cost: 98765.25 });
 
   for (const role of ['viewer', 'auditor']) {
     await as(role);
     const card = (await api('GET', '/api/assets/' + asset.id)).data;
     assert.equal(card.asset.purchase_price, undefined);
     assert.equal(card.asset.invoice_no, undefined);
-    assert.ok(!JSON.stringify(card).includes('987'), 'koszt serwisu');
+    assert.ok(!JSON.stringify(card).includes('98765.25'), 'koszt serwisu');
     assert.deepEqual(card.attachments.map((a) => a.id), [png.id]);
     assert.deepEqual((await api('GET', url)).data.map((a) => a.id), [png.id]);
     assert.equal((await api('GET', `/api/attachments/${pdf.id}/file`)).status, 403);

@@ -65,7 +65,7 @@ async function build(out = path.join(root, 'dist')) {
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">`],
     ['<link rel="stylesheet" href="/css/app.css">', '<link rel="stylesheet" href="css/app.css">\n  <link rel="stylesheet" href="css/demo.css">'],
     ['<div id="root"></div>', `<div id="demo-bar"><span><b>Demo</b> z fikcyjnymi danymi. Zmiany znikają po odświeżeniu strony.</span>
-    <label>Rola:<select aria-label="Rola"></select></label><a href="https://github.com/kkamilll/Inventory">Kod na GitHubie</a></div>
+    <label>Rola:<select aria-label="Rola"></select></label><a href="https://github.com/kkamilll/inventory">Kod na GitHubie</a></div>
   <div id="root"><div class="demo-loading">Uruchamianie demo…</div></div>`],
     ['src="/js/app.js"', 'src="js/main.js"'],
     ['href="/', 'href="'],

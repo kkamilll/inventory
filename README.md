@@ -1,10 +1,10 @@
 # Invento
 
-[![Testy](https://github.com/kkamilll/Inventory/actions/workflows/test.yml/badge.svg)](https://github.com/kkamilll/Inventory/actions/workflows/test.yml)
+[![Testy](https://github.com/kkamilll/inventory/actions/workflows/test.yml/badge.svg)](https://github.com/kkamilll/inventory/actions/workflows/test.yml)
 
 System ewidencji i inwentaryzacji majątku firmy: sprzęt z kodami QR, wydania pracownikom, serwis, spisy z natury i raporty.
 
-**[Demo na żywo](https://kkamilll.github.io/Inventory/)** - działa w przeglądarce, na fikcyjnych danych, bez logowania.
+**[Demo na żywo](https://kkamilll.github.io/inventory/)** - działa w przeglądarce, na fikcyjnych danych, bez logowania.
 
 ![Pulpit](docs/screenshot.png)
 
