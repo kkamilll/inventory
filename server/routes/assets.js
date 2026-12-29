@@ -358,7 +358,7 @@ r.post('/bulk', requirePerm('assets.write'), async (req, res) => {
       }
       data.updated_at = now();
       await t.run(...updateSql('assets', data, a.id));
-      await logActivity(req, 'update', 'assets', a.id, `Akcja zbiorcza (${action}) — ${a.tag}`, t);
+      await logActivity(req, 'update', 'assets', a.id, `Akcja zbiorcza (${action}) - ${a.tag}`, t);
       changed++;
     }
   });
@@ -406,7 +406,7 @@ r.post('/', requirePerm('assets.write'), async (req, res) => {
       data.ownership = data.ownership || 'owned';
       data.created_at = data.updated_at = now();
       await t.run(...insertSql('assets', data));
-      await logActivity(req, 'create', 'assets', data.id, `Dodano ${data.tag} — ${data.name}`, t);
+      await logActivity(req, 'create', 'assets', data.id, `Dodano ${data.tag} - ${data.name}`, t);
       out.push(data.id);
     }
     return out;
@@ -420,7 +420,7 @@ r.put('/:id', requirePerm('assets.write', 'finance.write'), async (req, res) => 
   if (!can(req.user, 'assets.write')) data = Object.fromEntries(Object.entries(data).filter(([k]) => FINANCE_FIELDS.includes(k)));
   if ('archived' in (req.body || {}) && can(req.user, 'assets.write')) data.archived = req.body.archived ? 1 : 0;
   if (data.status && LOCKED_STATUSES.includes(before.status) && data.status !== before.status) {
-    throw new HttpError(409, before.status === 'assigned' ? 'Zasób jest wydany — najpierw przyjmij zwrot' : 'Zasób jest w transporcie — najpierw zakończ transfer');
+    throw new HttpError(409, before.status === 'assigned' ? 'Zasób jest wydany - najpierw przyjmij zwrot' : 'Zasób jest w transporcie - najpierw zakończ transfer');
   }
   if (data.tag === null) delete data.tag;
   data.updated_at = now();
@@ -449,7 +449,7 @@ r.post('/:id/duplicate', requirePerm('assets.write'), async (req, res) => {
 r.delete('/:id', requirePerm('assets.delete'), async (req, res) => {
   const a = await getAsset(req.params.id);
   await db.run('DELETE FROM assets WHERE id = ?', [a.id]);
-  await logActivity(req, 'delete', 'assets', a.id, `Usunięto ${a.tag} — ${a.name}`);
+  await logActivity(req, 'delete', 'assets', a.id, `Usunięto ${a.tag} - ${a.name}`);
   res.json({ ok: true });
 });
 

@@ -1,6 +1,6 @@
 'use strict';
 // Warstwa bazy danych: jedno API (all/get/run/exec/tx) dla SQLite (lokalnie) i PostgreSQL (hosting).
-// Zapytania piszemy z placeholderami "?" — dla PostgreSQL są zamieniane na $1, $2, ...
+// Zapytania piszemy z placeholderami "?" - dla PostgreSQL są zamieniane na $1, $2, ...
 const config = require('./config');
 const MIGRATIONS = require('./schema');
 
@@ -41,7 +41,7 @@ function sqliteAdapter(file) {
     exec: async (sql) => { raw.exec(sql); },
     close: async () => raw.close(),
   };
-  // SQLite ma jedno połączenie — transakcje kolejkujemy, żeby się nie przeplatały.
+  // SQLite ma jedno połączenie - transakcje kolejkujemy, żeby się nie przeplatały.
   let lock = Promise.resolve();
   api.tx = (fn) => {
     const scoped = { ...api, tx: (f) => f(scoped) };

@@ -14,7 +14,7 @@ function signature(v) {
   if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(sig) || sig.length > 400000) throw new HttpError(400, 'Nieprawidłowy podpis');
   return sig;
 }
-// Listy nie przesyłają obrazów podpisów (są duże) — tylko informację, że podpis jest.
+// Listy nie przesyłają obrazów podpisów (są duże) - tylko informację, że podpis jest.
 const withoutSignatures = ({ signature_out, signature_in, ...x }) => ({ ...x, signed_out: !!signature_out, signed_in: !!signature_in });
 const COND_LABELS = { new: 'nowy', good: 'dobry', fair: 'używany', damaged: 'uszkodzony', broken: 'niesprawny' };
 
@@ -157,7 +157,7 @@ r.get('/protocol', async (req, res) => {
 <div class="muted">Data: ${esc(date)}<br>Nr: ${esc(no)}</div></div>
 <h1>PROTOKÓŁ ${isReturn ? 'ZWROTU' : 'WYDANIA'} SPRZĘTU</h1>
 <div class="sub">${isReturn ? 'Pracownik zwraca' : 'Pracodawca przekazuje do używania'} następujące składniki majątku</div>
-<p><b>Pracownik:</b> ${esc(emp.employee_name || '—')}${emp.job_title ? ', ' + esc(emp.job_title) : ''}${emp.department ? ' (' + esc(emp.department) + ')' : ''}${emp.employee_email ? '<br><span class="muted">' + esc(emp.employee_email) + '</span>' : ''}</p>
+<p><b>Pracownik:</b> ${esc(emp.employee_name || '-')}${emp.job_title ? ', ' + esc(emp.job_title) : ''}${emp.department ? ' (' + esc(emp.department) + ')' : ''}${emp.employee_email ? '<br><span class="muted">' + esc(emp.employee_email) + '</span>' : ''}</p>
 <table><thead><tr><th>Lp.</th><th>Nr inwentarzowy</th><th>Nazwa</th><th>Producent / model</th><th>Nr seryjny</th><th>Stan</th>${isReturn ? '' : '<th>Termin zwrotu</th>'}</tr></thead><tbody>
 ${rows.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.tag)}</b></td><td>${esc(x.asset_name)}</td><td>${esc([x.manufacturer, x.model].filter(Boolean).join(' '))}</td>
 <td>${esc(x.serial || '')}</td><td>${esc(COND_LABELS[isReturn ? x.condition_in : x.condition_out] || '')}</td>${isReturn ? '' : `<td>${esc(x.due_at || 'bezterminowo')}</td>`}</tr>`).join('')}

@@ -32,10 +32,10 @@ export async function render(el, ctx) {
     tbl.innerHTML = renderTable([
       { key: 'tag', label: 'Nr inw.', render: (s) => `<a class="tag" href="#/assets/${s.asset_id}">${esc(s.tag)}</a>` },
       { key: 'asset_name', label: 'Zasób', render: (s) => `${esc(s.asset_name)}${s.serial ? `<div class="small muted mono">${esc(s.serial)}</div>` : ''}` },
-      { key: 'employee_name', label: 'Pracownik', render: (s) => s.employee_id ? `<a href="#/employees/${s.employee_id}">${esc(s.employee_name)}</a><div class="small muted">${esc(s.department || '')}</div>` : '—' },
+      { key: 'employee_name', label: 'Pracownik', render: (s) => s.employee_id ? `<a href="#/employees/${s.employee_id}">${esc(s.employee_name)}</a><div class="small muted">${esc(s.department || '')}</div>` : '-' },
       { key: 'issued_at', label: 'Wydano', render: (s) => date(s.issued_at) },
       { key: 'due_at', label: 'Termin zwrotu', render: (s) => dueBadge(s.due_at, s.returned_at) },
-      { key: 'cond', label: 'Stan', render: (s) => esc(CONDITION[s.returned_at ? s.condition_in : s.condition_out] || '—'), hideSm: true },
+      { key: 'cond', label: 'Stan', render: (s) => esc(CONDITION[s.returned_at ? s.condition_in : s.condition_out] || '-'), hideSm: true },
       { key: 'x', label: '', render: (s) => `<div class="row" style="justify-content:flex-end">
         <a class="btn sm ghost" href="/api/assignments/protocol?${s.returned_at ? 'type=return&' : ''}ids=${s.id}" target="_blank" title="Protokół">📄</a>
         ${!s.returned_at && can('assignments.write') ? `<button class="btn sm" data-extend="${s.id}" title="Zmień termin">📅</button><button class="btn sm" data-ret="${s.id}">↩ Zwrot</button>` : ''}</div>` },
@@ -58,7 +58,7 @@ export async function render(el, ctx) {
     if (ext) {
       const s = rows.find((x) => x.id === ext);
       formModal({
-        title: `Termin zwrotu — ${s.tag}`, values: s,
+        title: `Termin zwrotu - ${s.tag}`, values: s,
         fields: [{ name: 'due_at', label: 'Nowy termin zwrotu', type: 'date', full: true, hint: 'Puste = bezterminowo' }, { name: 'notes_out', label: 'Uwagi', type: 'textarea' }],
         onSubmit: async (d) => { await put('/assignments/' + s.id, d); toast('Zapisano', 'ok'); load(); },
       });

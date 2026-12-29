@@ -36,7 +36,7 @@ async function main() {
     for (const b of branches) await ins('branches', { ...b, created_at: now() });
     const locations = [];
     for (const b of branches) {
-      for (const name of ['Magazyn IT', 'Biuro — piętro 1', 'Biuro — piętro 2', 'Sala konferencyjna']) {
+      for (const name of ['Magazyn IT', 'Biuro - piętro 1', 'Biuro - piętro 2', 'Sala konferencyjna']) {
         const l = { id: uuid(), branch_id: b.id, name, created_at: now() };
         locations.push(l);
         await ins('locations', l);
@@ -192,7 +192,7 @@ async function main() {
 
     // Inwentaryzacja w toku
     const auditId = uuid();
-    await ins('audits', { id: auditId, name: `Spis roczny ${today().slice(0, 4)} — ${branches[1].name}`, branch_id: branches[1].id, status: 'open', created_by: 'Administrator', created_at: now() });
+    await ins('audits', { id: auditId, name: `Spis roczny ${today().slice(0, 4)} - ${branches[1].name}`, branch_id: branches[1].id, status: 'open', created_by: 'Administrator', created_at: now() });
     const inBranch = assets.filter((a) => a.branch_id === branches[1].id && !['retired', 'disposed'].includes(a.status));
     for (const [i, a] of inBranch.entries()) {
       const found = i < inBranch.length * 0.6 ? 1 : 0;

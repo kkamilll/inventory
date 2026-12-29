@@ -14,7 +14,7 @@ export async function render(el, ctx) {
       let active = null;
       if (a.status === 'assigned') active = (await get('/assignments?status=active&asset_id=' + a.id))[0];
       res.innerHTML = `<div class="scan-result found" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-        <div class="grow"><span class="tag">${esc(a.tag)}</span> — ${esc(a.name)}<div class="small" style="font-weight:400;margin-top:4px">${statusBadge(a.status)}
+        <div class="grow"><span class="tag">${esc(a.tag)}</span> - ${esc(a.name)}<div class="small" style="font-weight:400;margin-top:4px">${statusBadge(a.status)}
         ${esc(a.branch_name || '')}${a.location_name ? ' / ' + esc(a.location_name) : ''}${a.employee_name ? ' · 👤 ' + esc(a.employee_name) : ''}</div></div>
         <a class="btn" href="#/assets/${a.id}">Otwórz kartę</a>
         ${can('assignments.write') && ['available', 'reserved'].includes(a.status) ? '<button class="btn primary" data-a="issue">Wydaj</button>' : ''}

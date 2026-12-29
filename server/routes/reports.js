@@ -179,7 +179,7 @@ const REPORTS = {
     },
   },
   licenses: {
-    title: 'Licencje — wykorzystanie i ważność',
+    title: 'Licencje - wykorzystanie i ważność',
     async run() {
       const rows = await db.all(`SELECT l.name, s.name AS supplier, l.seats,
         COALESCE(NULLIF((SELECT CAST(COUNT(*) AS INTEGER) FROM license_assignments la WHERE la.license_id = l.id), 0), l.seats_used) AS seats_used, l.valid_until, l.cost, l.billing

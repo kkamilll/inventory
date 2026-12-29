@@ -21,7 +21,7 @@ let layoutAbort = null;
 // Pasek statusu offline
 const offlineBar = document.createElement('div');
 offlineBar.className = 'offline-bar hidden';
-offlineBar.textContent = '📴 Tryb offline — zmiany i skany zsynchronizują się po odzyskaniu sieci';
+offlineBar.textContent = '📴 Tryb offline - zmiany i skany zsynchronizują się po odzyskaniu sieci';
 document.body.appendChild(offlineBar);
 const syncOnlineState = () => offlineBar.classList.toggle('hidden', navigator.onLine);
 window.addEventListener('online', syncOnlineState);
@@ -105,7 +105,7 @@ function closeSidebar() {
 
 export function updateBrandTitle() {
   const company = state.settings.company_name || '';
-  document.title = company ? `${APP_NAME} — ${company}` : APP_NAME;
+  document.title = company ? `${APP_NAME} - ${company}` : APP_NAME;
   const sub = document.querySelector('.sidebar .brand small');
   if (sub) sub.textContent = company;
 }
@@ -200,7 +200,7 @@ function renderLogin(message, okMessage) {
 function renderReset(token) {
   layoutAbort?.abort();
   layoutAbort = null;
-  document.title = `Reset hasła — ${APP_NAME}`;
+  document.title = `Reset hasła - ${APP_NAME}`;
   root.innerHTML = `<div class="login"><div class="card">
     <div class="brand" style="padding:0;color:inherit"><div class="logo"><img src="/icon.svg" alt=""></div><div><h1>${APP_NAME}</h1><span class="muted">Ustaw nowe hasło</span></div></div>
     <form id="reset-form">
@@ -225,7 +225,7 @@ function renderReset(token) {
     try {
       await post('/auth/reset-password', { token, password: form.password.value });
       history.replaceState(null, '', '/');
-      renderLogin(null, 'Hasło zostało zmienione — możesz się zalogować.');
+      renderLogin(null, 'Hasło zostało zmienione - możesz się zalogować.');
     } catch (err) {
       box.textContent = err.message;
       box.classList.remove('hidden');
@@ -332,7 +332,7 @@ function bindGlobalSearch(signal) {
       const r = await get('/search?q=' + encodeURIComponent(q));
       const items = [
         ...(r.assets.length ? ['<div class="sec">Zasoby</div>'] : []),
-        ...r.assets.map((a) => `<a href="#/assets/${a.id}"><span class="tag">${esc(a.tag)}</span> — ${esc(a.name)} ${a.serial ? `<span class="muted small">SN ${esc(a.serial)}</span>` : ''}</a>`),
+        ...r.assets.map((a) => `<a href="#/assets/${a.id}"><span class="tag">${esc(a.tag)}</span> - ${esc(a.name)} ${a.serial ? `<span class="muted small">SN ${esc(a.serial)}</span>` : ''}</a>`),
         ...(r.employees.length ? ['<div class="sec">Pracownicy</div>'] : []),
         ...r.employees.map((e) => `<a href="#/employees/${e.id}">👤 ${esc(e.name)} <span class="muted small">${esc(e.department || '')}</span></a>`),
       ];
@@ -392,5 +392,5 @@ window.addEventListener('hashchange', () => {
   }
   route();
 });
-window.addEventListener('auth:lost', () => renderLogin('Sesja wygasła — zaloguj się ponownie'));
+window.addEventListener('auth:lost', () => renderLogin('Sesja wygasła - zaloguj się ponownie'));
 boot();

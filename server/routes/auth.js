@@ -71,7 +71,7 @@ r.post('/forgot-password', loginLimiter, async (req, res) => {
     const link = `${base}/#/reset?token=${encodeURIComponent(issueResetToken(user))}`;
     await sendMail({
       to: user.email,
-      subject: `Invento — reset hasła (${s.company_name})`,
+      subject: `Invento - reset hasła (${s.company_name})`,
       html: `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111">
         <p>Otrzymaliśmy prośbę o ustawienie nowego hasła do konta <b>${esc(user.email)}</b>.</p>
         <p><a href="${esc(link)}" style="display:inline-block;padding:10px 16px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px">Ustaw nowe hasło</a></p>

@@ -4,6 +4,8 @@
 
 System ewidencji i inwentaryzacji majątku firmy: sprzęt z kodami QR, wydania pracownikom, serwis, spisy z natury i raporty.
 
+![Pulpit](docs/screenshot.png)
+
 ## Funkcje
 
 - **Zasoby:** automatyczne numery, własne pola, gwarancje, leasing, etykiety QR, import i eksport CSV

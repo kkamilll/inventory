@@ -12,7 +12,7 @@ const dataDir = path.resolve(root, env.DATA_DIR || 'data');
 const uploadsDir = path.join(dataDir, 'uploads');
 fs.mkdirSync(uploadsDir, { recursive: true });
 
-// Sekret JWT: ze zmiennej środowiskowej, a jeśli jej brak — generowany raz i zapisywany w katalogu danych.
+// Sekret JWT: ze zmiennej środowiskowej, a jeśli jej brak - generowany raz i zapisywany w katalogu danych.
 function resolveSecret() {
   if (env.JWT_SECRET) return env.JWT_SECRET;
   const file = path.join(dataDir, '.jwt-secret');

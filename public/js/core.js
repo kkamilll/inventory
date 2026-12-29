@@ -43,23 +43,23 @@ export function qs(obj) {
 
 // ---------- Formatowanie ----------
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-/** Kolor do atrybutu style — tylko #hex, inaczej kolor domyślny (ochrona przed wstrzyknięciem HTML/CSS). */
+/** Kolor do atrybutu style - tylko #hex, inaczej kolor domyślny (ochrona przed wstrzyknięciem HTML/CSS). */
 export const safeColor = (c, fallback = '#94a3b8') => (/^#[0-9a-fA-F]{3,8}$/.test(c || '') ? c : fallback);
 export function money(v) {
-  if (v === null || v === undefined || v === '') return '—';
+  if (v === null || v === undefined || v === '') return '-';
   return Number(v).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + (state.settings.currency || 'PLN');
 }
 export function num(v, d = 0) {
-  if (v === null || v === undefined || v === '') return '—';
+  if (v === null || v === undefined || v === '') return '-';
   return Number(v).toLocaleString('pl-PL', { maximumFractionDigits: d });
 }
 export function date(v) {
-  if (!v) return '—';
+  if (!v) return '-';
   const s = String(v).slice(0, 10).split('-');
   return s.length === 3 ? `${s[2]}.${s[1]}.${s[0]}` : v;
 }
 export function datetime(v) {
-  if (!v) return '—';
+  if (!v) return '-';
   const d = new Date(v);
   return d.toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
@@ -102,7 +102,7 @@ export function statusBadge(s) {
   return `<span class="badge ${c}">${esc(l)}</span>`;
 }
 export function conditionBadge(c) {
-  if (!c) return '—';
+  if (!c) return '-';
   const cls = { new: 'ok', good: 'ok', fair: '', damaged: 'warn', broken: 'danger' }[c] || '';
   return `<span class="badge ${cls}">${esc(CONDITION[c] || c)}</span>`;
 }
@@ -115,7 +115,7 @@ export function dueBadge(d, returned) {
   return date(d);
 }
 export function expiryBadge(d, warnDays = 30) {
-  if (!d) return '—';
+  if (!d) return '-';
   const n = daysUntil(d);
   if (n < 0) return `<span class="badge danger">${date(d)} (wygasła)</span>`;
   if (n <= warnDays) return `<span class="badge warn">${date(d)} (${n} dni)</span>`;

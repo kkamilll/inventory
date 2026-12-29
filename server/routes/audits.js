@@ -83,7 +83,7 @@ r.get('/:id/sheet', async (req, res) => {
 <style>body{font-family:Arial,sans-serif;font-size:10pt;margin:10mm}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:4px 6px;text-align:left}
 th{background:#eee}h1{font-size:14pt;margin:0}.bar{background:#f1f5f9;padding:8px;margin-bottom:10px}@media print{.bar{display:none}}.sign{display:flex;justify-content:space-between;margin-top:50px}.sign div{width:30%;border-top:1px solid #333;text-align:center;font-size:9pt;padding-top:3px}</style></head><body>
 <div class="bar"><script src="/js/print.js"></script><button data-print>🖨 Drukuj</button></div>
-<p>${esc(s.company_name)}</p><h1>ARKUSZ SPISU Z NATURY — ${esc(audit.name)}</h1>
+<p>${esc(s.company_name)}</p><h1>ARKUSZ SPISU Z NATURY - ${esc(audit.name)}</h1>
 <p>Oddział: ${esc(audit.branch_name || 'wszystkie')} · Lokalizacja: ${esc(audit.location_name || 'wszystkie')} · Rozpoczęto: ${esc(audit.created_at.slice(0, 10))} · Status: ${audit.status === 'open' ? 'w toku' : 'zamknięta'}</p>
 <table><thead><tr><th>Lp.</th><th>Nr inw.</th><th>Nazwa</th><th>Nr seryjny</th><th>Lokalizacja</th><th>Pracownik</th><th>Jest</th><th>Uwagi</th></tr></thead><tbody>
 ${items.map((i, n) => `<tr><td>${n + 1}</td><td>${esc(i.tag || i.scanned_code)}</td><td>${esc(i.asset_name || '')}</td><td>${esc(i.serial || '')}</td>
@@ -112,11 +112,11 @@ r.post('/:id/scan', requirePerm('audits.scan', 'audits.manage'), async (req, res
       if (item.found) return { ...base, result: 'duplicate', message: `${asset.tag} był już zeskanowany` };
       await t.run(...updateSql('audit_items', stamp, item.id));
       await t.run('UPDATE assets SET last_audit_at = ? WHERE id = ?', [now(), asset.id]);
-      return { ...base, result: item.expected ? 'found' : 'unexpected', message: `${asset.tag} — ${asset.name}` };
+      return { ...base, result: item.expected ? 'found' : 'unexpected', message: `${asset.tag} - ${asset.name}` };
     }
     await t.run(...insertSql('audit_items', { id: uuid(), audit_id: audit.id, asset_id: asset.id, expected: 0, ...stamp }));
     await t.run('UPDATE assets SET last_audit_at = ? WHERE id = ?', [now(), asset.id]);
-    return { ...base, result: 'unexpected', message: `${asset.tag} nie należy do zakresu tej inwentaryzacji (ewidencja: ${asset.branch_name || '—'})` };
+    return { ...base, result: 'unexpected', message: `${asset.tag} nie należy do zakresu tej inwentaryzacji (ewidencja: ${asset.branch_name || '-'})` };
   });
   res.json(result);
 });
@@ -167,7 +167,7 @@ r.post('/:id/close', requirePerm('audits.manage'), async (req, res) => {
           moved++;
         }
       }
-      summary = ` — rozliczono różnice: ${missing.length} braków, ${moved} przeniesionych`;
+      summary = ` - rozliczono różnice: ${missing.length} braków, ${moved} przeniesionych`;
     }
     await t.run(...updateSql('audits', { status: 'closed', closed_at: now(), closed_by: req.user.name, applied: apply ? 1 : 0 }, audit.id));
     await logActivity(req, 'update', 'audits', audit.id, `Zamknięto inwentaryzację „${audit.name}”${summary}`, t);
@@ -177,7 +177,7 @@ r.post('/:id/close', requirePerm('audits.manage'), async (req, res) => {
 
 r.post('/:id/reopen', requirePerm('audits.manage'), async (req, res) => {
   const audit = await getAudit(req.params.id);
-  if (audit.applied) throw new HttpError(409, 'Nie można otworzyć ponownie — różnice zostały już rozliczone w ewidencji');
+  if (audit.applied) throw new HttpError(409, 'Nie można otworzyć ponownie - różnice zostały już rozliczone w ewidencji');
   await db.run("UPDATE audits SET status = 'open', closed_at = NULL, closed_by = NULL WHERE id = ?", [audit.id]);
   res.json(await getAudit(audit.id));
 });

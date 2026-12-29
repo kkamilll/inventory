@@ -23,7 +23,7 @@ function getTransport() {
 }
 
 async function sendMail({ to, subject, html, text }) {
-  if (!smtpConfigured()) throw new HttpError(400, 'Serwer poczty nie jest skonfigurowany — ustaw SMTP_HOST (i dane logowania) w pliku .env');
+  if (!smtpConfigured()) throw new HttpError(400, 'Serwer poczty nie jest skonfigurowany - ustaw SMTP_HOST (i dane logowania) w pliku .env');
   return getTransport().sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to, subject, html, text });
 }
 

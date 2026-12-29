@@ -29,7 +29,7 @@ const FIELDS = [
   { name: 'backup_hour', label: 'Godzina', type: 'select', options: hours, required: true, emptyLabel: ' ' },
   { name: 'backup_keep', label: 'Przechowuj ostatnich kopii', type: 'number', min: 1, step: 1, hint: 'Starsze są usuwane automatycznie. Kopie leżą w katalogu danych (data/backups).' },
   { type: 'section', label: 'Kody QR' },
-  { name: 'app_url', label: 'Publiczny adres aplikacji', full: true, placeholder: 'np. https://inwentarz.firma.pl', hint: 'Jeśli podasz adres, kody QR na etykietach będą linkami — zeskanowanie telefonem otworzy kartę zasobu. Puste = kod zawiera sam numer inwentarzowy.' },
+  { name: 'app_url', label: 'Publiczny adres aplikacji', full: true, placeholder: 'np. https://inwentarz.firma.pl', hint: 'Jeśli podasz adres, kody QR na etykietach będą linkami - zeskanowanie telefonem otworzy kartę zasobu. Puste = kod zawiera sam numer inwentarzowy.' },
   { type: 'section', label: 'Protokoły wydania i zwrotu' },
   { name: 'protocol_statement_out', label: 'Treść oświadczenia na protokole wydania', type: 'textarea', rows: 3, full: true },
   { name: 'protocol_statement_in', label: 'Treść oświadczenia na protokole zwrotu', type: 'textarea', rows: 2, full: true },
@@ -92,7 +92,7 @@ export async function render(el) {
       else if (b.dataset.b === 'restore') await restore();
       else if (b.dataset.n === 'preview') {
         const p = await get('/admin/notifications/preview');
-        // podgląd w izolowanej ramce (sandbox) — bez skryptów
+        // podgląd w izolowanej ramce (sandbox) - bez skryptów
         const m = modal({ title: `Podgląd podsumowania (${p.total} alertów)`, size: 'wide', body: '<iframe sandbox style="width:100%;height:60vh;border:1px solid var(--border);border-radius:8px;background:#fff"></iframe>' });
         m.body.querySelector('iframe').srcdoc = p.html;
       } else if (b.dataset.n === 'send') {
@@ -112,7 +112,7 @@ export async function render(el) {
     const n = Object.values(data.tables || {}).reduce((sum, t) => sum + t.length, 0);
     if (!(await confirmDialog(`Przywrócić kopię z <b>${esc(data.created_at ? datetime(data.created_at) : '?')}</b> (${n} rekordów)?<br><br>Wszystkie obecne dane zostaną <b>zastąpione</b>. Zalecamy najpierw pobrać aktualną kopię.`, { danger: true, ok: 'Przywróć' }))) return;
     const r = await api('POST', '/admin/restore', data);
-    toast(`Przywrócono ${r.records} rekordów — zaloguj się ponownie`, 'ok');
+    toast(`Przywrócono ${r.records} rekordów - zaloguj się ponownie`, 'ok');
     setTimeout(() => location.reload(), 1500);
   }
   if (!can('backup')) el.querySelectorAll('[data-b]').forEach((x) => { x.disabled = true; });

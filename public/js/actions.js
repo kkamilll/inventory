@@ -79,7 +79,7 @@ export function issueDialog({ assets = [], employeeId = '', onDone } = {}) {
 
 // ---------- Zwrot ----------
 export function returnDialog(assignments, { onDone } = {}) {
-  const list = assignments.map((a) => `<li><span class="tag">${esc(a.tag)}</span> ${esc(a.asset_name || a.name || '')} <span class="muted">— ${esc(a.employee_name || '')}</span></li>`).join('');
+  const list = assignments.map((a) => `<li><span class="tag">${esc(a.tag)}</span> ${esc(a.asset_name || a.name || '')} <span class="muted">- ${esc(a.employee_name || '')}</span></li>`).join('');
   formModal({
     title: `Przyjęcie zwrotu (${assignments.length})`, submitLabel: 'Przyjmij zwrot',
     fields: [
@@ -135,7 +135,7 @@ export function transferDialog({ assets = [], onDone } = {}) {
 export function maintenanceDialog({ asset, ticket, onDone } = {}) {
   const editing = !!ticket;
   formModal({
-    title: editing ? 'Edycja zgłoszenia serwisowego' : `Zgłoszenie serwisowe${asset ? ' — ' + asset.tag : ''}`,
+    title: editing ? 'Edycja zgłoszenia serwisowego' : `Zgłoszenie serwisowe${asset ? ' - ' + asset.tag : ''}`,
     fields: [
       ...(!asset && !editing ? [{ type: 'html', html: '<div class="picker"></div>' }] : []),
       { name: 'title', label: 'Tytuł / usterka', required: true, full: true },
@@ -166,7 +166,7 @@ export function maintenanceDialog({ asset, ticket, onDone } = {}) {
 }
 export function closeMaintenanceDialog(ticket, { onDone } = {}) {
   formModal({
-    title: `Zamknięcie zgłoszenia — ${ticket.tag}`, submitLabel: 'Zamknij zgłoszenie',
+    title: `Zamknięcie zgłoszenia - ${ticket.tag}`, submitLabel: 'Zamknij zgłoszenie',
     fields: [
       { name: 'closed_at', label: 'Data zakończenia', type: 'date', default: today() },
       ...(can('finance.view') ? [{ name: 'cost', label: 'Koszt końcowy', type: 'number', step: '0.01', default: ticket.cost ?? '' }] : []),
@@ -200,7 +200,7 @@ export async function assetForm(asset, { onSaved } = {}) {
     { name: 'serial', label: 'Nr seryjny' },
     { name: 'condition_state', label: 'Stan techniczny', type: 'select', options: Object.entries(CONDITION), default: 'good' },
     locked
-      ? { type: 'html', html: `<div class="muted small">Status: ${statusBadge(asset.status)} — zmienia się przez zwrot / zakończenie transferu</div>` }
+      ? { type: 'html', html: `<div class="muted small">Status: ${statusBadge(asset.status)} - zmienia się przez zwrot / zakończenie transferu</div>` }
       : { name: 'status', label: 'Status', type: 'select', options: MANUAL_STATUSES.map((s) => [s, STATUS[s][0]]), default: 'available', required: true, emptyLabel: ' ' },
     { type: 'section', label: 'Lokalizacja' },
     { name: 'branch_id', label: 'Oddział', ref: 'branches' },
@@ -240,7 +240,7 @@ export async function assetForm(asset, { onSaved } = {}) {
         const defs = parseFields(cat);
         const extraKeys = Object.keys(custom).filter((k) => custom[k] && !defs.some((d) => d.key === k));
         const all = [...defs, ...extraKeys.map((k) => ({ key: k, label: k }))];
-        wrap.innerHTML = all.length ? `<div class="form"><div class="section">Parametry${cat ? ' — ' + esc(cat.name) : ''}</div>${all.map((d) => `
+        wrap.innerHTML = all.length ? `<div class="form"><div class="section">Parametry${cat ? ' - ' + esc(cat.name) : ''}</div>${all.map((d) => `
           <div class="field"><label>${esc(d.label)}</label><input data-custom="${esc(d.key)}" type="${d.type === 'number' ? 'number' : d.type === 'date' ? 'date' : 'text'}" value="${esc(custom[d.key] ?? '')}"></div>`).join('')}</div>` : '';
       };
       catSel.addEventListener('change', drawCustom);

@@ -33,7 +33,7 @@ export async function list(el, ctx) {
     { key: 'name', label: 'Nazwa', render: (a) => `<a href="#/audits/${a.id}"><b>${esc(a.name)}</b></a>` },
     { key: 'scope', label: 'Zakres', render: (a) => esc([a.branch_name || 'Wszystkie oddziały', a.location_name, a.category_name].filter(Boolean).join(' · ')) },
     { key: 'progress', label: 'Postęp', render: progress },
-    { key: 'unexpected_count', label: 'Spoza zakresu', render: (a) => (a.unexpected_count ? `<span class="badge warn">${a.unexpected_count}</span>` : '—'), hideSm: true },
+    { key: 'unexpected_count', label: 'Spoza zakresu', render: (a) => (a.unexpected_count ? `<span class="badge warn">${a.unexpected_count}</span>` : '-'), hideSm: true },
     { key: 'status', label: 'Status', render: (a) => (a.status === 'open' ? '<span class="badge primary">w toku</span>' : `<span class="badge ok">zamknięta</span>${a.applied ? ' <span class="badge">rozliczona</span>' : ''}`) },
     { key: 'created_at', label: 'Rozpoczęto', render: (a) => `${date(a.created_at)}<div class="small muted">${esc(a.created_by || '')}</div>`, hideSm: true },
   ], rows, { rowLink: (a) => '#/audits/' + a.id, empty: 'Nie przeprowadzono jeszcze żadnej inwentaryzacji', emptyIcon: '✅' })}</div>`;
@@ -53,7 +53,7 @@ function newAudit() {
     ],
     onSubmit: async (d) => {
       const a = await post('/audits', d);
-      toast(`Utworzono — ${a.expected_count} pozycji do sprawdzenia`, 'ok');
+      toast(`Utworzono - ${a.expected_count} pozycji do sprawdzenia`, 'ok');
       location.hash = '#/audits/' + a.id;
     },
   });
@@ -104,11 +104,11 @@ export async function detail(el, ctx) {
           data = await get('/audits/' + id);
           refreshStats();
         } catch (e) {
-          if (e instanceof TypeError) { // brak sieci — zapis w kolejce na urządzeniu
+          if (e instanceof TypeError) { // brak sieci - zapis w kolejce na urządzeniu
             writeQueue([...readQueue(), { audit: id, code, at: new Date().toISOString() }]);
             markLocally(code);
             beep(true);
-            last.innerHTML = `<div class="scan-result duplicate">📴 Brak połączenia — zapisano na urządzeniu: ${esc(code)}. Wyśle się automatycznie.</div>`;
+            last.innerHTML = `<div class="scan-result duplicate">📴 Brak połączenia - zapisano na urządzeniu: ${esc(code)}. Wyśle się automatycznie.</div>`;
             showQueue();
           } else { beep(false); toastError(e); }
         }
@@ -172,9 +172,9 @@ export async function detail(el, ctx) {
       { key: 'r', label: 'Wynik', render: (i) => (!i.expected ? (i.asset_id ? '<span class="badge warn">spoza zakresu</span>' : '<span class="badge danger">nieznany kod</span>') : i.found ? '<span class="badge ok">✔ jest</span>' : open ? '<span class="badge">oczekuje</span>' : '<span class="badge danger">BRAK</span>') },
       { key: 'tag', label: 'Nr inw.', render: (i) => (i.asset_id ? `<a class="tag" href="#/assets/${i.asset_id}">${esc(i.tag)}</a>` : `<span class="mono">${esc(i.scanned_code)}</span>`) },
       { key: 'asset_name', label: 'Nazwa', render: (i) => `${esc(i.asset_name || '')}${i.serial ? `<div class="small muted mono">${esc(i.serial)}</div>` : ''}` },
-      { key: 'loc', label: 'Lokalizacja (ewidencja)', render: (i) => esc([i.asset_branch_name, i.asset_location_name].filter(Boolean).join(' / ') || '—'), hideSm: true },
-      { key: 'employee_name', label: 'Pracownik', render: (i) => esc(i.employee_name || '—'), hideSm: true },
-      { key: 'scanned_at', label: 'Zeskanowano', render: (i) => (i.scanned_at ? `${datetime(i.scanned_at)}<div class="small muted">${esc(i.scanned_by || '')}</div>` : '—'), hideSm: true },
+      { key: 'loc', label: 'Lokalizacja (ewidencja)', render: (i) => esc([i.asset_branch_name, i.asset_location_name].filter(Boolean).join(' / ') || '-'), hideSm: true },
+      { key: 'employee_name', label: 'Pracownik', render: (i) => esc(i.employee_name || '-'), hideSm: true },
+      { key: 'scanned_at', label: 'Zeskanowano', render: (i) => (i.scanned_at ? `${datetime(i.scanned_at)}<div class="small muted">${esc(i.scanned_by || '')}</div>` : '-'), hideSm: true },
       { key: 'note', label: 'Uwagi', render: (i) => esc([i.condition_state ? CONDITION[i.condition_state] : '', i.note].filter(Boolean).join(' · ')) },
       { key: 'x', label: '', render: (i) => (open && canScan ? `<div class="row" style="justify-content:flex-end;flex-wrap:nowrap">
         ${i.expected ? `<button class="btn sm" data-toggle="${i.id}">${i.found ? 'Cofnij' : '✔ Jest'}</button>` : ''}
@@ -198,7 +198,7 @@ export async function detail(el, ctx) {
       } else if (t.dataset.note) {
         const item = data.items.find((i) => i.id === t.dataset.note);
         formModal({
-          title: `Uwagi — ${item.tag || item.scanned_code}`, values: item,
+          title: `Uwagi - ${item.tag || item.scanned_code}`, values: item,
           fields: [{ name: 'condition_state', label: 'Stan stwierdzony', type: 'select', options: Object.entries(CONDITION), full: true }, { name: 'note', label: 'Uwagi', type: 'textarea' }],
           onSubmit: async (d) => { await put(`/audits/${id}/items/${item.id}`, d); data = await get('/audits/' + id); refreshStats(); },
         });

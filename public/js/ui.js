@@ -62,7 +62,7 @@ export function confirmDialog(message, { title = 'Potwierdź', ok = 'Tak', dange
   });
 }
 
-/** Modal z formularzem; onSubmit(data) — gdy rzuci błąd, modal zostaje otwarty. */
+/** Modal z formularzem; onSubmit(data) - gdy rzuci błąd, modal zostaje otwarty. */
 export function formModal({ title, fields, values = {}, submitLabel = 'Zapisz', onSubmit, size = '', extra = '', afterRender }) {
   const form = document.createElement('form');
   form.className = 'form';
@@ -112,7 +112,7 @@ export function renderFields(fields, values = {}) {
       const opts = f.ref ? refOptions(f.ref, v, f) : (typeof f.options === 'function' ? f.options() : f.options || []);
       const norm = (Array.isArray(opts) ? opts : Object.entries(opts)).map((o) => (Array.isArray(o) ? o : [o, o]));
       input = `<select ${attrs} ${f.filterBy ? `data-filter-by="${f.filterBy}"` : ''}>
-        ${f.required && !f.emptyLabel ? '<option value="">— wybierz —</option>' : `<option value="">${esc(f.emptyLabel || '—')}</option>`}
+        ${f.required && !f.emptyLabel ? '<option value="">- wybierz -</option>' : `<option value="">${esc(f.emptyLabel || '-')}</option>`}
         ${norm.map(([val, label, o]) => `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''} ${o && f.filterBy ? `data-parent="${esc(o[f.filterBy] || '')}"` : ''}>${esc(label)}</option>`).join('')}
       </select>`;
     } else {

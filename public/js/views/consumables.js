@@ -41,7 +41,7 @@ export async function render(el, ctx) {
       { key: 'quantity', label: 'Stan', cls: 'num', render: (r) => `<span class="badge ${r.quantity <= 0 ? 'danger' : r.low ? 'warn' : 'ok'}" style="font-size:13px">${num(r.quantity, 2)} ${esc(r.unit || '')}</span>` },
       { key: 'min_quantity', label: 'Minimum', cls: 'num', render: (r) => num(r.min_quantity, 2), hideSm: true },
       ...(fin ? [{ key: 'unit_price', label: 'Cena jedn.', cls: 'num', render: (r) => money(r.unit_price), hideSm: true }] : []),
-      { key: 'branch_name', label: 'Miejsce', render: (r) => esc([r.branch_name, r.location_name].filter(Boolean).join(' / ') || '—'), hideSm: true },
+      { key: 'branch_name', label: 'Miejsce', render: (r) => esc([r.branch_name, r.location_name].filter(Boolean).join(' / ') || '-'), hideSm: true },
       { key: 'x', label: '', render: (r) => `<div class="row" style="justify-content:flex-end;flex-wrap:nowrap">
         ${w ? `<button class="btn sm" data-in="${r.id}" title="Przyjęcie">＋</button><button class="btn sm" data-out="${r.id}" title="Wydanie">−</button>` : ''}
         <button class="btn sm ghost" data-hist="${r.id}" title="Historia ruchów">🕓</button>
@@ -55,7 +55,7 @@ export async function render(el, ctx) {
       title: `${label}: ${item.name}`, submitLabel: 'Zapisz',
       fields: [
         { type: 'html', html: `<div class="muted">Aktualny stan: <b>${num(item.quantity, 2)} ${esc(item.unit || '')}</b></div>` },
-        { name: 'kind', label: 'Operacja', type: 'select', options: [['in', 'Przyjęcie (+)'], ['out', 'Wydanie (−)'], ['adjust', 'Korekta — ustaw stan na']], default: kind, required: true, emptyLabel: ' ' },
+        { name: 'kind', label: 'Operacja', type: 'select', options: [['in', 'Przyjęcie (+)'], ['out', 'Wydanie (−)'], ['adjust', 'Korekta - ustaw stan na']], default: kind, required: true, emptyLabel: ' ' },
         { name: 'quantity', label: 'Ilość', type: 'number', min: 0, required: true, default: kind === 'adjust' ? item.quantity : 1 },
         { name: 'employee_id', label: 'Dla pracownika', ref: 'employees', hint: 'Opcjonalnie, przy wydaniu' },
         { name: 'note', label: 'Uwagi (np. nr faktury, cel)', type: 'textarea', rows: 2 },

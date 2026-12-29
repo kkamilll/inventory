@@ -18,7 +18,7 @@ const CONFIGS = {
       { key: 'branch_name', label: 'Oddział', hideSm: true },
       { key: 'email', label: 'E-mail', render: (r) => (r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : ''), hideSm: true },
       { key: 'phone', label: 'Telefon', hideSm: true },
-      { key: 'asset_count', label: 'Sprzęt', cls: 'num', render: (r) => (r.asset_count ? `<span class="badge primary">${r.asset_count}</span>` : '—') },
+      { key: 'asset_count', label: 'Sprzęt', cls: 'num', render: (r) => (r.asset_count ? `<span class="badge primary">${r.asset_count}</span>` : '-') },
     ],
     fields: () => [
       { name: 'first_name', label: 'Imię', required: true }, { name: 'last_name', label: 'Nazwisko', required: true },
@@ -60,9 +60,9 @@ const CONFIGS = {
     title: 'Kategorie', subtitle: 'Rodzaje zasobów, prefiksy numerów i pola dodatkowe', endpoint: '/categories', perm: 'dictionaries.write', newLabel: 'Dodaj kategorię',
     columns: [
       { key: 'name', label: 'Nazwa', render: (r) => `<span class="dot" style="background:${safeColor(r.color)}"></span> ${esc(r.icon || '')} <b>${esc(r.name)}</b>` },
-      { key: 'prefix', label: 'Prefiks nr', render: (r) => `<span class="mono">${esc(r.prefix || '—')}</span>` },
-      { key: 'fields', label: 'Pola dodatkowe', render: (r) => { try { return esc(JSON.parse(r.fields || '[]').map((f) => f.label).join(', ')) || '—'; } catch { return '—'; } }, hideSm: true },
-      { key: 'depreciation_months', label: 'Amortyzacja', render: (r) => (r.depreciation_months ? `${r.depreciation_months} mies.` : '—'), hideSm: true },
+      { key: 'prefix', label: 'Prefiks nr', render: (r) => `<span class="mono">${esc(r.prefix || '-')}</span>` },
+      { key: 'fields', label: 'Pola dodatkowe', render: (r) => { try { return esc(JSON.parse(r.fields || '[]').map((f) => f.label).join(', ')) || '-'; } catch { return '-'; } }, hideSm: true },
+      { key: 'depreciation_months', label: 'Amortyzacja', render: (r) => (r.depreciation_months ? `${r.depreciation_months} mies.` : '-'), hideSm: true },
       { key: 'asset_count', label: 'Zasoby', cls: 'num', render: (r) => `<a href="#/assets?category_id=${r.id}">${r.asset_count}</a>` },
     ],
     fields: () => [
@@ -80,7 +80,7 @@ const CONFIGS = {
     filters: () => [['kind', options(Object.entries(SUPPLIER_KIND), '', 'Każdy rodzaj')]],
     columns: [
       { key: 'name', label: 'Nazwa', render: (r) => `<b>${esc(r.name)}</b><div class="small muted">${esc(r.contact_person || '')}</div>` },
-      { key: 'kind', label: 'Rodzaj', render: (r) => esc(SUPPLIER_KIND[r.kind] || r.kind || '—') },
+      { key: 'kind', label: 'Rodzaj', render: (r) => esc(SUPPLIER_KIND[r.kind] || r.kind || '-') },
       { key: 'tax_id', label: 'NIP', hideSm: true },
       { key: 'email', label: 'Kontakt', render: (r) => [r.email && `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`, esc(r.phone || '')].filter(Boolean).join('<br>'), hideSm: true },
       { key: 'asset_count', label: 'Zasoby', cls: 'num' },
@@ -99,12 +99,12 @@ const CONFIGS = {
       { key: 'name', label: 'Nazwa', render: (r) => `<b>${esc(r.name)}</b><div class="small muted">${esc(r.supplier_name || '')}</div>` },
       { key: 'seats', label: 'Wykorzystanie', render: (r) => {
         const used = r.assigned_count || r.seats_used || 0;
-        if (!r.seats) return r.assigned_count ? `${r.assigned_count} przypisań` : '—';
+        if (!r.seats) return r.assigned_count ? `${r.assigned_count} przypisań` : '-';
         const pct = Math.min(100, Math.round((used / r.seats) * 100));
         return `<div class="row" style="flex-wrap:nowrap"><div class="progress" style="width:90px"><div style="width:${pct}%;background:${pct >= 100 ? 'var(--danger)' : pct > 85 ? 'var(--warn)' : 'var(--ok)'}"></div></div><span class="small">${used}/${r.seats}</span></div>`;
       } },
       { key: 'valid_until', label: 'Ważna do', render: (r) => (r.valid_until ? expiryBadge(r.valid_until, 60) : '<span class="muted">bezterminowo</span>') },
-      { key: 'cost', label: 'Koszt', cls: 'num', render: (r) => (r.cost != null ? `${money(r.cost)}<div class="small muted">${esc(BILLING[r.billing] || '')}</div>` : '—'), finance: true },
+      { key: 'cost', label: 'Koszt', cls: 'num', render: (r) => (r.cost != null ? `${money(r.cost)}<div class="small muted">${esc(BILLING[r.billing] || '')}</div>` : '-'), finance: true },
       { key: 'license_key', label: 'Klucz', render: (r) => (r.license_key ? `<span class="mono small" title="${esc(r.license_key)}">${esc(r.license_key.slice(0, 8))}…</span>` : ''), hideSm: true },
     ],
     fields: () => [
@@ -129,8 +129,8 @@ const CONFIGS = {
       { name: 'branch_id', label: 'Oddział', ref: 'branches' },
       { name: 'password', label: row ? 'Nowe hasło (puste = bez zmian)' : 'Hasło (min. 8 znaków)', type: 'password', required: !row, autocomplete: 'new-password' },
       { name: 'active', label: 'Konto aktywne', type: 'checkbox', default: true },
-      { type: 'html', html: `<div class="small muted"><b>Role:</b> Administrator — wszystko · Kierownik / IT — pełna obsługa sprzętu bez administracji ·
-        Księgowość — podgląd, finanse, dostawcy, licencje · Inwentaryzator — podgląd i skanowanie w spisach · Podgląd — tylko odczyt</div>` },
+      { type: 'html', html: `<div class="small muted"><b>Role:</b> Administrator - wszystko · Kierownik / IT - pełna obsługa sprzętu bez administracji ·
+        Księgowość - podgląd, finanse, dostawcy, licencje · Inwentaryzator - podgląd i skanowanie w spisach · Podgląd - tylko odczyt</div>` },
     ],
     transform: (d) => { if (!d.password) delete d.password; return d; },
     label: (r) => r.email,
@@ -150,8 +150,8 @@ async function licenseAssignments(lic, reload) {
     { name: 'note', label: 'Uwagi', full: true },
   ])}<div class="field full"><button class="btn primary" style="align-self:flex-start">＋ Przypisz</button></div></form>` : ''}
       ${renderTable([
-    { key: 'employee_name', label: 'Pracownik', render: (x) => (x.employee_id ? `<a href="#/employees/${x.employee_id}">${esc(x.employee_name)}</a>` : '—') },
-    { key: 'asset_tag', label: 'Sprzęt', render: (x) => (x.asset_id ? `<a class="tag" href="#/assets/${x.asset_id}">${esc(x.asset_tag)}</a> ${esc(x.asset_name)}` : '—') },
+    { key: 'employee_name', label: 'Pracownik', render: (x) => (x.employee_id ? `<a href="#/employees/${x.employee_id}">${esc(x.employee_name)}</a>` : '-') },
+    { key: 'asset_tag', label: 'Sprzęt', render: (x) => (x.asset_id ? `<a class="tag" href="#/assets/${x.asset_id}">${esc(x.asset_tag)}</a> ${esc(x.asset_name)}` : '-') },
     { key: 'assigned_at', label: 'Od', render: (x) => date(x.assigned_at) },
     { key: 'note', label: 'Uwagi' },
     ...(w ? [{ key: '_x', label: '', render: (x) => `<button class="btn sm ghost danger" data-unassign="${x.id}">Odbierz</button>` }] : []),
@@ -161,7 +161,7 @@ async function licenseAssignments(lic, reload) {
       // sprzęt: wyszukiwanie po numerze lub nazwie
       const sel = form.querySelector('[name=asset_id]');
       const assets = await get('/assets?page_size=1000&sort=tag');
-      sel.innerHTML = '<option value="">—</option>' + assets.rows.map((a) => `<option value="${a.id}">${esc(a.tag)} — ${esc(a.name)}</option>`).join('');
+      sel.innerHTML = '<option value="">-</option>' + assets.rows.map((a) => `<option value="${a.id}">${esc(a.tag)} - ${esc(a.name)}</option>`).join('');
       form.onsubmit = async (e) => {
         e.preventDefault();
         try {

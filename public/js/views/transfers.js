@@ -26,9 +26,9 @@ export async function render(el, ctx) {
     tbl.innerHTML = renderTable([
       { key: 'batch_no', label: 'Nr transferu', render: (t) => `<span class="mono small">${esc(t.batch_no)}</span>` },
       { key: 'tag', label: 'Zasób', render: (t) => `<a class="tag" href="#/assets/${t.asset_id}">${esc(t.tag)}</a> ${esc(t.asset_name)}` },
-      { key: 'route', label: 'Trasa', render: (t) => `${esc(t.from_branch_name || '—')} → <b>${esc(t.to_branch_name || '—')}</b>${t.to_location_name ? ` / ${esc(t.to_location_name)}` : ''}` },
+      { key: 'route', label: 'Trasa', render: (t) => `${esc(t.from_branch_name || '-')} → <b>${esc(t.to_branch_name || '-')}</b>${t.to_location_name ? ` / ${esc(t.to_location_name)}` : ''}` },
       { key: 'sent_at', label: 'Wysłano', render: (t) => date(t.sent_at) },
-      { key: 'carrier', label: 'Przewoźnik', render: (t) => esc([t.carrier, t.tracking_no].filter(Boolean).join(' · ') || '—'), hideSm: true },
+      { key: 'carrier', label: 'Przewoźnik', render: (t) => esc([t.carrier, t.tracking_no].filter(Boolean).join(' · ') || '-'), hideSm: true },
       { key: 'status', label: 'Status', render: (t) => ST[t.status] + (t.received_at ? ` <span class="small muted">${date(t.received_at)}</span>` : '') },
       { key: 'by', label: 'Kto', render: (t) => `<span class="small">${esc(t.created_by || '')}${t.received_by ? ' → ' + esc(t.received_by) : ''}</span>`, hideSm: true },
     ], rows, { selectable: can('transfers.write') && f.status === 'in_transit', selected, empty: 'Brak transferów' });

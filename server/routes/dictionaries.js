@@ -81,7 +81,7 @@ r.use('/employees', crud({
   ],
   beforeDelete: async (e) => {
     const n = await db.get('SELECT CAST(COUNT(*) AS INTEGER) AS n FROM assets WHERE employee_id = ?', [e.id]);
-    if (n.n) throw new HttpError(409, `Pracownik ma ${n.n} wydanych pozycji — najpierw przyjmij zwroty lub oznacz go jako nieaktywnego`);
+    if (n.n) throw new HttpError(409, `Pracownik ma ${n.n} wydanych pozycji - najpierw przyjmij zwroty lub oznacz go jako nieaktywnego`);
   },
 }));
 

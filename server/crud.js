@@ -9,7 +9,7 @@ module.exports = function crud(opts) {
   const {
     table, entity = table, fields, search = [], filters = [], order = 't.name', writePerm,
     select = `SELECT t.* FROM ${table} t`, label = (r) => r.name, beforeDelete, csv, extend,
-    mapRow = (row) => row, // (row, req) => row — np. ukrycie pól przed rolami bez uprawnień
+    mapRow = (row) => row, // (row, req) => row - np. ukrycie pól przed rolami bez uprawnień
   } = opts;
   const r = express.Router();
 

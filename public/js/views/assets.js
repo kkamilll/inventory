@@ -6,19 +6,19 @@ import { assetForm, issueDialog, returnDialog, transferDialog, maintenanceDialog
 const COLUMNS = [
   { id: 'tag', label: 'Nr inw.', sort: true, render: (a) => `<span class="tag">${esc(a.tag)}</span>`, always: true },
   { id: 'name', label: 'Nazwa', sort: true, render: (a) => `<a href="#/assets/${a.id}">${esc(a.name)}</a>${a.archived ? ' <span class="badge">archiwum</span>' : ''}`, always: true },
-  { id: 'category', label: 'Kategoria', sort: true, render: (a) => a.category_name ? `<span class="dot" style="background:${safeColor(a.category_color)}"></span> ${esc(a.category_name)}` : '—', hideSm: true },
-  { id: 'manufacturer', label: 'Producent / model', sort: true, render: (a) => esc([a.manufacturer, a.model].filter(Boolean).join(' ')) || '—', hideSm: true },
-  { id: 'serial', label: 'Nr seryjny', sort: true, render: (a) => `<span class="mono small">${esc(a.serial || '—')}</span>`, hideSm: true },
+  { id: 'category', label: 'Kategoria', sort: true, render: (a) => a.category_name ? `<span class="dot" style="background:${safeColor(a.category_color)}"></span> ${esc(a.category_name)}` : '-', hideSm: true },
+  { id: 'manufacturer', label: 'Producent / model', sort: true, render: (a) => esc([a.manufacturer, a.model].filter(Boolean).join(' ')) || '-', hideSm: true },
+  { id: 'serial', label: 'Nr seryjny', sort: true, render: (a) => `<span class="mono small">${esc(a.serial || '-')}</span>`, hideSm: true },
   { id: 'status', label: 'Status', sort: true, render: (a) => statusBadge(a.status) },
   { id: 'condition', label: 'Stan', sort: true, render: (a) => conditionBadge(a.condition_state), off: true },
-  { id: 'branch', label: 'Oddział', sort: true, render: (a) => esc(a.branch_name || '—'), hideSm: true },
-  { id: 'location', label: 'Lokalizacja', sort: true, render: (a) => esc(a.location_name || '—'), hideSm: true },
-  { id: 'employee', label: 'Pracownik', sort: true, render: (a) => a.employee_id ? `<a href="#/employees/${a.employee_id}">${esc(a.employee_name)}</a>` : '—' },
+  { id: 'branch', label: 'Oddział', sort: true, render: (a) => esc(a.branch_name || '-'), hideSm: true },
+  { id: 'location', label: 'Lokalizacja', sort: true, render: (a) => esc(a.location_name || '-'), hideSm: true },
+  { id: 'employee', label: 'Pracownik', sort: true, render: (a) => a.employee_id ? `<a href="#/employees/${a.employee_id}">${esc(a.employee_name)}</a>` : '-' },
   { id: 'purchase_date', label: 'Data zakupu', sort: true, render: (a) => date(a.purchase_date), off: true },
   { id: 'purchase_price', label: 'Cena', sort: true, cls: 'num', render: (a) => money(a.purchase_price), off: true, finance: true },
   { id: 'warranty_until', label: 'Gwarancja', sort: true, render: (a) => expiryBadge(a.warranty_until, Number(state.settings.warranty_alert_days) || 30), off: true },
   { id: 'ownership', label: 'Własność', render: (a) => esc(OWNERSHIP[a.ownership] || a.ownership), off: true },
-  { id: 'lease_end', label: 'Koniec leasingu', sort: true, render: (a) => a.ownership === 'leased' ? expiryBadge(a.lease_end, 60) : '—', off: true },
+  { id: 'lease_end', label: 'Koniec leasingu', sort: true, render: (a) => a.ownership === 'leased' ? expiryBadge(a.lease_end, 60) : '-', off: true },
   { id: 'updated_at', label: 'Zmieniono', sort: true, render: (a) => `<span class="small muted">${datetime(a.updated_at)}</span>`, off: true },
 ];
 function visibleColumns() {
@@ -210,9 +210,9 @@ function importDialog(onDone) {
   const m = modal({
     title: 'Import zasobów z CSV', size: 'wide',
     body: `<div class="stack">
-      <p style="margin:0">Plik CSV (separator <b>;</b> lub <b>,</b>, kodowanie UTF-8) z nagłówkiem. Rozpoznawane kolumny — takie same jak w eksporcie:</p>
+      <p style="margin:0">Plik CSV (separator <b>;</b> lub <b>,</b>, kodowanie UTF-8) z nagłówkiem. Rozpoznawane kolumny - takie same jak w eksporcie:</p>
       <p class="small mono" style="margin:0">Nr inwentarzowy; Nazwa*; Kategoria; Producent; Model; Nr seryjny; Status; Oddział; Lokalizacja; Dostawca; Data zakupu; Cena zakupu; Nr faktury; Gwarancja do; Własność; Leasingodawca; Leasing od; Leasing do; Rata miesięczna; Uwagi</p>
-      <ul class="small muted" style="margin:0"><li>Jeśli <b>Nr inwentarzowy</b> już istnieje — rekord zostanie zaktualizowany; puste = nadany automatycznie.</li>
+      <ul class="small muted" style="margin:0"><li>Jeśli <b>Nr inwentarzowy</b> już istnieje - rekord zostanie zaktualizowany; puste = nadany automatycznie.</li>
       <li>Kategorie, oddziały, lokalizacje i dostawcy są dopasowywane po nazwie (brakujące mogą zostać utworzone).</li><li>Daty w formacie RRRR-MM-DD.</li></ul>
       <div class="row"><button class="btn" data-file>📂 Wybierz plik CSV</button><a class="btn ghost" href="/api/assets/export.csv?ids=none">⬇ Pobierz wzór</a><span class="fname muted"></span></div>
       <label class="row"><input type="checkbox" name="create_missing" checked> Twórz brakujące kategorie, oddziały, lokalizacje i dostawców</label>
@@ -257,7 +257,7 @@ export async function detail(el, ctx) {
   const tab = ctx.query.tab || 'assignments';
   const reload = () => detail(el, ctx);
 
-  const prop = (label, value) => (value === null || value === undefined || value === '' || value === '—' ? '' : `<dt>${esc(label)}</dt><dd>${value}</dd>`);
+  const prop = (label, value) => (value === null || value === undefined || value === '' || value === '-' ? '' : `<dt>${esc(label)}</dt><dd>${value}</dd>`);
   el.innerHTML = `
   <div class="breadcrumb"><a href="#/assets">Zasoby</a> / ${esc(a.category_name || 'bez kategorii')}</div>
   <div class="page-head">
@@ -283,7 +283,7 @@ export async function detail(el, ctx) {
       ${fin ? prop('Cena zakupu', a.purchase_price != null ? money(a.purchase_price) : '') + prop('Nr faktury', esc(a.invoice_no)) : ''}
       ${prop('Gwarancja do', a.warranty_until ? expiryBadge(a.warranty_until, Number(state.settings.warranty_alert_days) || 30) : '')}
       ${prop('Własność', esc(OWNERSHIP[a.ownership] || a.ownership))}
-      ${a.ownership === 'leased' || a.ownership === 'rented' ? prop('Leasingodawca', esc(a.lessor_name)) + prop('Umowa', fin ? esc(a.lease_contract) : '') + prop('Okres umowy', `${date(a.lease_start)} – ${a.lease_end ? expiryBadge(a.lease_end, Number(state.settings.lease_alert_days) || 60) : '—'}`) + (fin ? prop('Rata miesięczna', money(a.lease_monthly)) : '') : ''}
+      ${a.ownership === 'leased' || a.ownership === 'rented' ? prop('Leasingodawca', esc(a.lessor_name)) + prop('Umowa', fin ? esc(a.lease_contract) : '') + prop('Okres umowy', `${date(a.lease_start)} - ${a.lease_end ? expiryBadge(a.lease_end, Number(state.settings.lease_alert_days) || 60) : '-'}`) + (fin ? prop('Rata miesięczna', money(a.lease_monthly)) : '') : ''}
       ${prop('Ostatnia inwentaryzacja', a.last_audit_at ? datetime(a.last_audit_at) : '<span class="muted">nigdy</span>')}
       ${prop('Uwagi', a.notes ? esc(a.notes).replace(/\n/g, '<br>') : '')}
       ${prop('Utworzono', datetime(a.created_at))}${prop('Zmieniono', datetime(a.updated_at))}
@@ -311,16 +311,16 @@ export async function detail(el, ctx) {
   const body = el.querySelector('.tab-body');
   const tabs = {
     assignments: () => renderTable([
-      { key: 'employee_name', label: 'Pracownik', render: (s) => s.employee_id ? `<a href="#/employees/${s.employee_id}">${esc(s.employee_name)}</a>` : '—' },
+      { key: 'employee_name', label: 'Pracownik', render: (s) => s.employee_id ? `<a href="#/employees/${s.employee_id}">${esc(s.employee_name)}</a>` : '-' },
       { key: 'issued_at', label: 'Wydano', render: (s) => date(s.issued_at) },
       { key: 'due_at', label: 'Termin / zwrot', render: (s) => dueBadge(s.due_at, s.returned_at) },
-      { key: 'cond', label: 'Stan wyd. → zwr.', render: (s) => `${esc(CONDITION[s.condition_out] || '—')} → ${esc(CONDITION[s.condition_in] || '—')}` },
+      { key: 'cond', label: 'Stan wyd. → zwr.', render: (s) => `${esc(CONDITION[s.condition_out] || '-')} → ${esc(CONDITION[s.condition_in] || '-')}` },
       { key: 'by', label: 'Obsłużył', render: (s) => `<span class="small">${esc(s.issued_by || '')}${s.returned_by ? ' / ' + esc(s.returned_by) : ''}</span>`, hideSm: true },
       { key: 'p', label: 'Protokoły', render: (s) => `<a href="/api/assignments/protocol?ids=${s.id}" target="_blank">wydania</a>${s.returned_at ? ` · <a href="/api/assignments/protocol?type=return&ids=${s.id}" target="_blank">zwrotu</a>` : ''}` },
     ], d.assignments, { empty: 'Zasób nie był jeszcze wydawany' }),
     maintenance: () => `${can('maintenance.write') ? '<div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="ticket">＋ Nowe zgłoszenie</button></div>' : ''}` + renderTable([
       { key: 'title', label: 'Zgłoszenie', render: (m) => `<b>${esc(m.title)}</b><div class="small muted">${esc(MAINT_KIND[m.kind] || m.kind)}${m.supplier_name ? ' · ' + esc(m.supplier_name) : ''}</div>` },
-      { key: 'opened_at', label: 'Okres', render: (m) => `${date(m.opened_at)} – ${m.closed_at ? date(m.closed_at) : '…'}` },
+      { key: 'opened_at', label: 'Okres', render: (m) => `${date(m.opened_at)} - ${m.closed_at ? date(m.closed_at) : '…'}` },
       { key: 'status', label: 'Status', render: (m) => (m.status === 'open' ? '<span class="badge warn">otwarte</span>' : '<span class="badge ok">zamknięte</span>') },
       ...(fin ? [{ key: 'cost', label: 'Koszt', cls: 'num', render: (m) => money(m.cost) }] : []),
       { key: 'resolution', label: 'Rozwiązanie', render: (m) => esc(m.resolution || ''), hideSm: true },
@@ -328,7 +328,7 @@ export async function detail(el, ctx) {
     ], d.maintenance, { empty: 'Brak historii serwisowej' }),
     transfers: () => renderTable([
       { key: 'batch_no', label: 'Nr', render: (t) => `<span class="mono small">${esc(t.batch_no)}</span>` },
-      { key: 'route', label: 'Trasa', render: (t) => `${esc(t.from_branch_name || '—')} → <b>${esc(t.to_branch_name || '—')}</b>` },
+      { key: 'route', label: 'Trasa', render: (t) => `${esc(t.from_branch_name || '-')} → <b>${esc(t.to_branch_name || '-')}</b>` },
       { key: 'sent_at', label: 'Wysłano', render: (t) => date(t.sent_at) },
       { key: 'received_at', label: 'Zakończono', render: (t) => date(t.received_at) },
       { key: 'status', label: 'Status', render: (t) => ({ in_transit: '<span class="badge info">w drodze</span>', completed: '<span class="badge ok">dostarczono</span>', cancelled: '<span class="badge">anulowano</span>' }[t.status]) },

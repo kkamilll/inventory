@@ -63,12 +63,12 @@ Lokalnie wszystkie są opcjonalne. Wzór znajdziesz w [`.env.example`](../.env.e
 | `DATA_DIR` | `./data` | baza SQLite, załączniki, kopie, sekret sesji |
 | `JWT_SECRET` | generowany | sekret sesji; na hostingu ustaw własny |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@firma.pl` / `admin123` | pierwsze konto; w produkcji bez hasła powstaje losowe i trafia do logu |
-| `NODE_ENV` | — | `production`: ciasteczka tylko po HTTPS, ukryte szczegóły błędów, blokada `seed` |
+| `NODE_ENV` | brak | `production`: ciasteczka tylko po HTTPS, ukryte szczegóły błędów, blokada `seed` |
 | `TRUST_PROXY` | `1` w produkcji | liczba reverse proxy przed aplikacją |
 | `SESSION_HOURS` | `12` | czas trwania sesji |
 | `MAX_UPLOAD_MB` | `15` | limit rozmiaru załącznika |
 | `PGSSL` | `require` dla zdalnych baz | `disable`, `require` lub `strict` |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | — | serwer poczty dla powiadomień |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | brak | serwer poczty dla powiadomień |
 | `TZ` | strefa systemu | strefa czasowa harmonogramu, np. `Europe/Warsaw` |
 
 ## Skanowanie kamerą i praca offline

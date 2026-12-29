@@ -1,7 +1,7 @@
 'use strict';
 // Migracje schematu. SQL jest przenośny między SQLite i PostgreSQL
 // (słowo REAL jest zamieniane na DOUBLE PRECISION dla PostgreSQL).
-// Nowe zmiany dodawaj jako kolejne migracje — nigdy nie edytuj już wdrożonych.
+// Nowe zmiany dodawaj jako kolejne migracje - nigdy nie edytuj już wdrożonych.
 
 module.exports = [
   {

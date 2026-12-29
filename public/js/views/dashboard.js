@@ -66,7 +66,7 @@ export async function render(el) {
   </div>
 
   <div class="grid grid-3" style="margin-top:16px">
-    ${listCard('⏰ Przeterminowane zwroty', d.overdue.slice(0, 6).map((o) => `<li><a class="tag" href="#/assets/${o.asset_id}">${esc(o.tag)}</a><span class="grow">${esc(o.employee_name || '—')}</span><span class="badge danger">${-daysUntil(o.due_at)} dni</span></li>`), 'Brak przeterminowanych zwrotów 🎉', '#/assignments?status=overdue')}
+    ${listCard('⏰ Przeterminowane zwroty', d.overdue.slice(0, 6).map((o) => `<li><a class="tag" href="#/assets/${o.asset_id}">${esc(o.tag)}</a><span class="grow">${esc(o.employee_name || '-')}</span><span class="badge danger">${-daysUntil(o.due_at)} dni</span></li>`), 'Brak przeterminowanych zwrotów 🎉', '#/assignments?status=overdue')}
     ${listCard('✅ Trwające inwentaryzacje', d.open_audits.map((a) => {
     const pct = a.expected_count ? Math.round((a.found_count / a.expected_count) * 100) : 0;
     return `<li><a class="grow" href="#/audits/${a.id}">${esc(a.name)}</a><div class="progress" style="width:90px"><div style="width:${pct}%"></div></div><span class="small">${pct}%</span></li>`;

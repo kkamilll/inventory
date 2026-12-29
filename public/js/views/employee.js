@@ -25,9 +25,9 @@ export async function render(el, ctx) {
     </div></div>
   <div class="grid split-1-2">
     <div class="card"><div class="card-body"><dl class="props" style="grid-template-columns:110px 1fr">
-      <dt>E-mail</dt><dd>${e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : '—'}</dd>
-      <dt>Telefon</dt><dd>${esc(e.phone || '—')}</dd><dt>Nr ewid.</dt><dd>${esc(e.employee_no || '—')}</dd>
-      <dt>Oddział</dt><dd>${esc(e.branch_name || '—')}</dd><dt>Sprzęt</dt><dd>${active.length} szt.${can('finance.view') && value ? ` · ${money(value)}` : ''}</dd>
+      <dt>E-mail</dt><dd>${e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : '-'}</dd>
+      <dt>Telefon</dt><dd>${esc(e.phone || '-')}</dd><dt>Nr ewid.</dt><dd>${esc(e.employee_no || '-')}</dd>
+      <dt>Oddział</dt><dd>${esc(e.branch_name || '-')}</dd><dt>Sprzęt</dt><dd>${active.length} szt.${can('finance.view') && value ? ` · ${money(value)}` : ''}</dd>
       ${e.notes ? `<dt>Uwagi</dt><dd>${esc(e.notes)}</dd>` : ''}</dl></div></div>
     <div class="card"><div class="card-head"><h3>Aktualnie wydany sprzęt</h3></div><div class="cur"></div></div>
   </div>
@@ -42,7 +42,7 @@ export async function render(el, ctx) {
   <div class="card" style="margin-top:16px"><div class="card-head"><h3>Licencje</h3><a class="small" style="margin-left:auto" href="#/licenses">zarządzaj →</a></div>
     ${renderTable([
     { key: 'license_name', label: 'Licencja', render: (l) => `<b>${esc(l.license_name)}</b>` },
-    { key: 'asset_tag', label: 'Na sprzęcie', render: (l) => (l.asset_id ? `<a class="tag" href="#/assets/${l.asset_id}">${esc(l.asset_tag)}</a>` : '—') },
+    { key: 'asset_tag', label: 'Na sprzęcie', render: (l) => (l.asset_id ? `<a class="tag" href="#/assets/${l.asset_id}">${esc(l.asset_tag)}</a>` : '-') },
     { key: 'assigned_at', label: 'Od', render: (l) => date(l.assigned_at) },
     { key: 'note', label: 'Uwagi' },
   ], licenses, { empty: 'Brak przypisanych licencji' })}</div>

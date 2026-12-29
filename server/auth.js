@@ -108,12 +108,12 @@ async function authenticate(req, res, next) {
   try {
     payload = jwt.verify(token, config.jwtSecret);
   } catch {
-    return next(new HttpError(401, 'Sesja wygasła — zaloguj się ponownie'));
+    return next(new HttpError(401, 'Sesja wygasła - zaloguj się ponownie'));
   }
   const user = await db.get('SELECT * FROM users WHERE id = ?', [payload.sub]);
   if (!user || !user.active) return next(new HttpError(401, 'Konto nieaktywne'));
   // zmiana hasła / „wyloguj wszędzie” podbija token_version i unieważnia starsze sesje
-  if ((payload.tv || 0) !== (user.token_version || 0)) return next(new HttpError(401, 'Sesja została zakończona — zaloguj się ponownie'));
+  if ((payload.tv || 0) !== (user.token_version || 0)) return next(new HttpError(401, 'Sesja została zakończona - zaloguj się ponownie'));
   req.user = user;
   next();
 }

@@ -25,7 +25,7 @@ export async function render(el, ctx) {
       { key: 'tag', label: 'Zasób', render: (m) => `<a class="tag" href="#/assets/${m.asset_id}">${esc(m.tag)}</a><div class="small muted">${esc(m.asset_name)}</div>` },
       { key: 'title', label: 'Zgłoszenie', render: (m) => `<b>${esc(m.title)}</b><div class="small muted">${esc(MAINT_KIND[m.kind] || m.kind)}${m.description ? ' · ' + esc(m.description.slice(0, 80)) : ''}</div>` },
       { key: 'supplier_name', label: 'Serwis', render: (m) => esc(m.supplier_name || 'wewnętrzny'), hideSm: true },
-      { key: 'opened_at', label: 'Okres', render: (m) => `${date(m.opened_at)} – ${m.closed_at ? date(m.closed_at) : '…'}` },
+      { key: 'opened_at', label: 'Okres', render: (m) => `${date(m.opened_at)} - ${m.closed_at ? date(m.closed_at) : '…'}` },
       { key: 'status', label: 'Status', render: (m) => (m.status === 'open' ? '<span class="badge warn">otwarte</span>' : '<span class="badge ok">zamknięte</span>') },
       ...(fin ? [{ key: 'cost', label: 'Koszt', cls: 'num', render: (m) => money(m.cost) }] : []),
       { key: 'x', label: '', render: (m) => can('maintenance.write') ? `<div class="row" style="justify-content:flex-end">

@@ -21,7 +21,7 @@ async function createApp() {
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'same-origin');
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
-    // CSP: tylko własne skrypty — nawet gdyby ktoś przemycił HTML, przeglądarka nie wykona wstrzykniętego kodu.
+    // CSP: tylko własne skrypty - nawet gdyby ktoś przemycił HTML, przeglądarka nie wykona wstrzykniętego kodu.
     res.setHeader('Content-Security-Policy', [
       "default-src 'self'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
       "connect-src 'self'", "worker-src 'self'", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'",
@@ -50,7 +50,7 @@ async function createApp() {
       message = 'Rekord o takiej wartości już istnieje (np. numer inwentarzowy lub e-mail)';
     } else if (err.code === '23503' || /FOREIGN KEY constraint failed/.test(msg)) {
       status = 409;
-      message = 'Nie można wykonać operacji — rekord jest powiązany z innymi danymi';
+      message = 'Nie można wykonać operacji - rekord jest powiązany z innymi danymi';
     } else if (err.type === 'entity.too.large') {
       status = 413;
       message = 'Plik lub dane są za duże';

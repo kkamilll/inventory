@@ -65,18 +65,18 @@ async function buildDigest() {
   ]);
   const d = (x) => (x ? x.split('-').reverse().join('.') : '');
   const sections = [
-    ['⏰ Przeterminowane zwroty', overdue.map((x) => `${x.tag} — ${x.name} · ${x.employee || '?'} (termin ${d(x.due_at)})`)],
-    [`🛡️ Gwarancje kończące się w ciągu ${warrantyDays} dni`, warranties.map((x) => `${x.tag} — ${x.name} (do ${d(x.warranty_until)})`)],
-    [`📄 Leasingi kończące się w ciągu ${leaseDays} dni`, leases.map((x) => `${x.tag} — ${x.name} (do ${d(x.lease_end)})`)],
+    ['⏰ Przeterminowane zwroty', overdue.map((x) => `${x.tag} - ${x.name} · ${x.employee || '?'} (termin ${d(x.due_at)})`)],
+    [`🛡️ Gwarancje kończące się w ciągu ${warrantyDays} dni`, warranties.map((x) => `${x.tag} - ${x.name} (do ${d(x.warranty_until)})`)],
+    [`📄 Leasingi kończące się w ciągu ${leaseDays} dni`, leases.map((x) => `${x.tag} - ${x.name} (do ${d(x.lease_end)})`)],
     ['🔑 Licencje wygasające w ciągu 60 dni', licenses.map((x) => `${x.name} (do ${d(x.valid_until)})`)],
     ['🧰 Materiały poniżej stanu minimalnego', lowStock.map((x) => `${x.name}: ${x.quantity} ${x.unit || ''} (min. ${x.min_quantity})`)],
   ].filter(([, rows]) => rows.length);
   const total = sections.reduce((n, [, rows]) => n + rows.length, 0);
   const link = s.app_url ? `<p><a href="${esc(s.app_url)}">Otwórz aplikację</a></p>` : '';
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111">
-    <h2 style="margin:0 0 4px">Invento — podsumowanie ${d(t)}</h2><p style="color:#555;margin:0 0 16px">${esc(s.company_name)}</p>
+    <h2 style="margin:0 0 4px">Invento - podsumowanie ${d(t)}</h2><p style="color:#555;margin:0 0 16px">${esc(s.company_name)}</p>
     ${total ? sections.map(([title, rows]) => `<h3 style="margin:18px 0 6px">${esc(title)} (${rows.length})</h3><ul>${rows.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`).join('')
-    : '<p>Brak alertów — wszystko w porządku. ✅</p>'}${link}
+    : '<p>Brak alertów - wszystko w porządku. ✅</p>'}${link}
     <p style="color:#888;font-size:12px">Wiadomość wygenerowana automatycznie. Ustawienia powiadomień: Ustawienia → Powiadomienia e-mail.</p></div>`;
   const text = total ? sections.map(([title, rows]) => `${title}\n${rows.map((r) => ' - ' + r).join('\n')}`).join('\n\n') : 'Brak alertów.';
   return { total, html, text, overdue, settings: s };
@@ -93,7 +93,7 @@ async function runDigest({ force = false, user = SYSTEM } = {}) {
   const result = { total: digest.total, sent_to: [], employees: 0 };
   if (!to.length) throw Object.assign(new Error('Brak adresów odbiorców w ustawieniach powiadomień'), { status: 400 });
   if (digest.total || force) {
-    await sendMail({ to: to.join(', '), subject: `Invento: ${digest.total} alertów — ${s.company_name}`, html: digest.html, text: digest.text });
+    await sendMail({ to: to.join(', '), subject: `Invento: ${digest.total} alertów - ${s.company_name}`, html: digest.html, text: digest.text });
     result.sent_to = to;
   }
   // Przypomnienia dla pracowników o przeterminowanych zwrotach
@@ -101,7 +101,7 @@ async function runDigest({ force = false, user = SYSTEM } = {}) {
     const byEmp = new Map();
     for (const o of digest.overdue) if (o.email) byEmp.set(o.email, [...(byEmp.get(o.email) || []), o]);
     for (const [email, items] of byEmp) {
-      const list = items.map((i) => `<li>${esc(i.tag)} — ${esc(i.name)} (termin zwrotu: ${esc(i.due_at)})</li>`).join('');
+      const list = items.map((i) => `<li>${esc(i.tag)} - ${esc(i.name)} (termin zwrotu: ${esc(i.due_at)})</li>`).join('');
       await sendMail({
         to: email, subject: 'Przypomnienie: zwrot sprzętu firmowego',
         html: `<div style="font-family:Arial,sans-serif;font-size:14px">Dzień dobry,<p>minął termin zwrotu następującego sprzętu:</p><ul>${list}</ul>
