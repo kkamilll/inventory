@@ -40,6 +40,18 @@ Logowanie: `admin@firma.pl` / `admin123`, zmień hasło po pierwszym wejściu. K
 | `spis@firma.pl` | `spis1234` |
 | `podglad@firma.pl` | `podglad1` |
 
+## Konfiguracja
+
+Lokalnie nic nie trzeba ustawiać. Pełna lista zmiennych: [`.env.example`](.env.example).
+
+| Zmienna | Opis |
+| --- | --- |
+| `DATABASE_URL` | Adres PostgreSQL; bez niego działa SQLite |
+| `DATA_DIR` | Katalog bazy lokalnej i załączników, na serwerze na trwałym dysku |
+| `JWT_SECRET` | Klucz sesji, długi losowy ciąg |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Konto administratora tworzone przy pierwszym uruchomieniu |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Poczta do powiadomień i resetu hasła |
+
 ## Hosting
 
 Lokalnie działa na SQLite bez konfiguracji, na serwerze z PostgreSQL. Kroki i zmienne: [docs/hosting.md](docs/hosting.md).
