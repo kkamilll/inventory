@@ -1,7 +1,10 @@
 node_modules
 data
+dist
+demo
 tests
 .git
-.env
+.github
+.env*
 *.md
 docs

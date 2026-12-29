@@ -1,0 +1,5 @@
+#demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; padding: 7px 14px; background: #fde68a; color: #422006; font-size: 13px; }
+#demo-bar a { color: inherit; text-decoration: underline; }
+#demo-bar select { width: auto; margin-left: 6px; padding: 2px 6px; border: 1px solid #b45309; border-radius: 6px; background: #fffbeb; color: inherit; font-size: 13px; }
+.demo-loading { padding: 60px 20px; text-align: center; color: var(--muted); }
+@media print { #demo-bar { display: none; } }

@@ -8,6 +8,9 @@ node_modules/
 # Dane lokalne (baza SQLite, załączniki, sekret sesji)
 data/
 
+# Zbudowane demo
+dist/
+
 # Logi
 *.log
 npm-debug.log*

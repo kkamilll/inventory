@@ -13,7 +13,8 @@
     "seed": "node scripts/seed.js",
     "seed:clean": "node scripts/seed.js --clean",
     "create-admin": "node scripts/create-admin.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:demo": "node demo/build.js"
   },
   "dependencies": {
     "express": "^5.1.0",
@@ -21,5 +22,10 @@
     "nodemailer": "^10.6.6",
     "pg": "^8.16.0",
     "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "buffer": "^6.0.3",
+    "esbuild": "^0.28.2",
+    "sql.js": "^1.17.0"
   }
 }
