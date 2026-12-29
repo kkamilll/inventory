@@ -1,25 +1,31 @@
-# Wdrożenie i konfiguracja
+# Hosting
 
 ## Porównanie
 
-| | Na komputerze (teraz) | Własny serwer (VPS) | Render, Railway, Fly.io |
-| --- | --- | --- | --- |
-| Baza | SQLite | PostgreSQL | PostgreSQL |
-| Gdzie są dane | `data/inventory.db` | kontener z `docker-compose.yml` | usługa PostgreSQL platformy albo np. Neon, Supabase |
-| Załączniki i kopie | katalog `data/` | wolumen Dockera | trwały dysk, ścieżka w `DATA_DIR` |
-| HTTPS | niepotrzebny | Caddy | jest |
-| Zmiany w kodzie | nie | nie, wystarczy `DATABASE_URL` | nie, wystarczy `DATABASE_URL` |
+| | GitHub Pages (demo) | Na komputerze | Serwer VPS | Render, Railway, Fly.io | Później, przy większej skali |
+| --- | --- | --- | --- | --- | --- |
+| Baza | SQLite w przeglądarce | SQLite | PostgreSQL | PostgreSQL | zarządzany PostgreSQL |
+| Gdzie są dane | w pamięci karty, znikają po odświeżeniu | katalog `data/` | wolumeny Dockera | baza platformy, załączniki na trwałym dysku | baza i osobny magazyn plików (S3) |
+| HTTPS | jest | niepotrzebny | Caddy | jest | jest |
+| Zmiany w kodzie | nie, demo buduje się samo | nie | nie, wystarczy `.env` | nie, wystarczą zmienne | tak: załączniki w S3, limity logowania poza pamięcią serwera |
 
-Lokalnie wystarcza SQLite, czyli jeden plik. PostgreSQL działa jako osobna usługa, więc baza przetrwa wymianę serwera aplikacji.
+## Demo: GitHub Pages
 
-## Opcja A: serwer VPS z Dockerem (zalecana)
+Demo to prawdziwa aplikacja uruchomiona w całości w przeglądarce, na fikcyjnych danych. Nie nadaje się do pracy: nic nie zapisuje.
+
+1. Na GitHubie: **Settings → Pages → Source: GitHub Actions** (jeden raz).
+2. Po każdym wypchnięciu na `main` demo publikuje `.github/workflows/pages.yml`.
+
+Podgląd na komputerze: `npm run build:demo`, potem dowolny serwer plików w katalogu `dist/`.
+
+## Serwer VPS z Dockerem (zalecany)
 
 ```bash
 cp .env.example .env     # ustaw JWT_SECRET, ADMIN_PASSWORD, POSTGRES_PASSWORD (i SMTP_*, jeśli chcesz e-maile)
 docker compose up -d     # aplikacja + PostgreSQL, dane w wolumenach
 ```
 
-Przed aplikacją postaw reverse proxy z HTTPS, np. [Caddy](https://caddyserver.com/), który sam pobiera certyfikat:
+Aplikacja nasłuchuje tylko lokalnie. Przed nią postaw reverse proxy z HTTPS, np. [Caddy](https://caddyserver.com/), który sam pobiera certyfikat:
 
 ```
 inwentarz.firma.pl {
@@ -33,11 +39,11 @@ Długi losowy sekret wygenerujesz poleceniem:
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-## Opcja B: platforma typu Render, Railway lub Fly.io
+## Render, Railway lub Fly.io
 
 1. Utwórz usługę Node.js: polecenie budowania `npm ci`, polecenie startu `npm start`.
 2. Dodaj bazę PostgreSQL i ustaw zmienną `DATABASE_URL`.
-3. Ustaw `NODE_ENV=production`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `TZ=Europe/Warsaw`.
+3. Ustaw `NODE_ENV=production`, `JWT_SECRET`, `APP_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `TZ=Europe/Warsaw`.
 4. Podłącz trwały dysk i ustaw `DATA_DIR` na jego ścieżkę. Bez tego załączniki i kopie automatyczne znikną przy restarcie.
 
 Tabele tworzą się i aktualizują same przy starcie (migracje w `server/schema.js`).
@@ -60,6 +66,8 @@ Lokalnie wszystkie są opcjonalne. Wzór znajdziesz w [`.env.example`](../.env.e
 |---|---|---|
 | `PORT` | `3000` | port serwera |
 | `DATABASE_URL` | *(puste = SQLite)* | adres PostgreSQL |
+| `HOST` | `0.0.0.0` | `127.0.0.1` = dostęp tylko z tego komputera |
+| `APP_URL` | brak | publiczny adres, potrzebny do resetu hasła przez e-mail (można go też podać w Ustawieniach) |
 | `DATA_DIR` | `./data` | baza SQLite, załączniki, kopie, sekret sesji |
 | `JWT_SECRET` | generowany | sekret sesji; na hostingu ustaw własny |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | `admin@firma.pl` / `admin123` | pierwsze konto; w produkcji bez hasła powstaje losowe i trafia do logu |

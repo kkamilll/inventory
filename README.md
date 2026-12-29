@@ -4,6 +4,8 @@
 
 System ewidencji i inwentaryzacji majątku firmy: sprzęt z kodami QR, wydania pracownikom, serwis, spisy z natury i raporty.
 
+**[Demo na żywo](https://kkamilll.github.io/Inventory/)** - działa w przeglądarce, na fikcyjnych danych, bez logowania.
+
 ![Pulpit](docs/screenshot.png)
 
 ## Funkcje
@@ -29,7 +31,8 @@ npm start      # http://localhost:3000
 | Komenda | Opis |
 | --- | --- |
 | `npm run dev` | Uruchomienie z restartem po zmianach |
-| `npm test` | Testy API |
+| `npm test` | Testy API, bezpieczeństwa i demo |
+| `npm run build:demo` | Buduje demo do katalogu `dist/` |
 | `npm run seed` | **Czyści bazę** i wgrywa dane demo (zablokowane w produkcji) |
 | `npm run create-admin -- email haslo` | Tworzy administratora albo resetuje mu hasło |
 
@@ -52,21 +55,22 @@ Lokalnie nic nie trzeba ustawiać. Pełna lista zmiennych: [`.env.example`](.env
 | `DATA_DIR` | Katalog bazy lokalnej i załączników, na serwerze na trwałym dysku |
 | `JWT_SECRET` | Klucz sesji, długi losowy ciąg |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Konto administratora tworzone przy pierwszym uruchomieniu |
+| `APP_URL` | Publiczny adres aplikacji, potrzebny do resetu hasła przez e-mail |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Poczta do powiadomień i resetu hasła |
 
 ## Hosting
 
 | | Gdzie | Baza | Co trzeba zrobić |
 | --- | --- | --- | --- |
-| **Teraz** | Na komputerze | SQLite | patrz Uruchomienie |
-| **Może być** | Własny serwer (VPS) | PostgreSQL | Docker, domena i HTTPS (Caddy) |
-| **Może być** | Render, Railway, Fly.io | PostgreSQL | podłączyć repozytorium, ustawić `DATABASE_URL`, dodać trwały dysk na załączniki |
+| **Teraz** | GitHub Pages (demo) | SQLite w przeglądarce, fikcyjne dane | nic, publikuje się samo |
+| **Może być** | Na komputerze | SQLite | patrz [Uruchomienie](#uruchomienie) |
+| **Później** | Serwer VPS albo Render, Railway, Fly.io | PostgreSQL | Docker, domena i HTTPS albo podłączenie repozytorium i trwały dysk |
 
-Krok po kroku i zmienne: [docs/hosting.md](docs/hosting.md).
+Porównanie i kroki: [docs/hosting.md](docs/hosting.md).
 
 ## Bezpieczeństwo
 
-5 ról, dziennik zmian, CSP, ochrona CSRF i unieważnianie sesji. Szczegóły: [docs/security.md](docs/security.md).
+5 ról sprawdzanych na serwerze, dziennik zmian, blokada konta po błędnych hasłach, CSP, ochrona CSRF i unieważnianie sesji. Szczegóły: [docs/security.md](docs/security.md).
 
 ## Budowa
 
@@ -76,12 +80,13 @@ Node.js, Express 5, SQLite lub PostgreSQL, interfejs w czystym JavaScript bez kr
 server/    API, baza, zadania cykliczne
 public/    interfejs
 scripts/   dane demo, konto administratora
+demo/      wersja działająca w przeglądarce (GitHub Pages)
 docs/      hosting i bezpieczeństwo
-tests/     testy API
+tests/     testy API, bezpieczeństwa i demo
 ```
 
 Plany rozwoju: [TODO.md](TODO.md).
 
-## Autor
+## Autor i licencja
 
-[Kamil](https://github.com/kkamilll)
+Autor: [Kamil](https://github.com/kkamilll). Projekt nie ma otwartej licencji: kod można oglądać, użycie wymaga zgody autora.

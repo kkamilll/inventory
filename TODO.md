@@ -2,14 +2,20 @@
 
 ## Funkcje
 
-- [ ] Przypomnienia o przeglądach technicznych
+- [ ] Terminy przeglądów technicznych z przypomnieniem
 - [ ] Rezerwacja sprzętu na konkretne daty (teraz to tylko status)
-- [ ] Raporty i protokoły jako gotowy plik PDF (teraz wydruk z przeglądarki)
+- [ ] Widok „Mój sprzęt” dla pracownika
+- [ ] Import pracowników z CSV (teraz tylko zasoby)
+- [ ] Protokoły i raporty jako gotowy plik PDF (teraz wydruk z przeglądarki)
 - [ ] Logowanie kontem firmowym (Microsoft 365, Google Workspace)
 
 ## Do poprawy
 
 - [ ] Logowanie dwuetapowe dla administratorów
-- [ ] Testy w przeglądarce: logowanie, wydanie i zwrot, inwentaryzacja
+- [ ] Skanowanie kamerą na iPhonie (teraz tylko Chrome i Edge na Androidzie)
+- [ ] Usunięcie zasobu zostawia jego załączniki na dysku
+- [ ] Automatyczna kopia zapasowa bez załączników
+- [ ] Wydania, serwis i transfery: lista ucięta po 2000 pozycji, bez stronicowania
+- [ ] Testy interfejsu w przeglądarce uruchamiane na GitHubie
 
-Hosting i baza danych: [README](README.md#hosting).
+Hosting: [README](README.md#hosting).
