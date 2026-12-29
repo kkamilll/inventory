@@ -1,4 +1,5 @@
 import { state, get, put, post, api, esc, can, download, datetime, date } from '../core.js';
+import { updateBrandTitle } from '../app.js';
 import { renderFields, readForm, toast, toastError, confirmDialog, pickFile, readText, modal } from '../ui.js';
 
 const hours = Array.from({ length: 24 }, (_, h) => [String(h), `${String(h).padStart(2, '0')}:00`]);
@@ -29,12 +30,15 @@ const FIELDS = [
   { name: 'backup_keep', label: 'Przechowuj ostatnich kopii', type: 'number', min: 1, step: 1, hint: 'Starsze są usuwane automatycznie. Kopie leżą w katalogu danych (data/backups).' },
   { type: 'section', label: 'Kody QR' },
   { name: 'app_url', label: 'Publiczny adres aplikacji', full: true, placeholder: 'np. https://inwentarz.firma.pl', hint: 'Jeśli podasz adres, kody QR na etykietach będą linkami — zeskanowanie telefonem otworzy kartę zasobu. Puste = kod zawiera sam numer inwentarzowy.' },
+  { type: 'section', label: 'Protokoły wydania i zwrotu' },
+  { name: 'protocol_statement_out', label: 'Treść oświadczenia na protokole wydania', type: 'textarea', rows: 3, full: true },
+  { name: 'protocol_statement_in', label: 'Treść oświadczenia na protokole zwrotu', type: 'textarea', rows: 2, full: true },
 ];
 
 export async function render(el) {
   const [s, jobs] = await Promise.all([get('/settings'), get('/admin/jobs')]);
   el.innerHTML = `<div class="page-head"><div><h1>Ustawienia</h1><div class="muted">Konfiguracja systemu, powiadomienia i kopie zapasowe</div></div></div>
-  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)">
+  <div class="grid split-3-2">
     <div class="card"><div class="card-body"><form class="form" id="sf">${renderFields(FIELDS, s)}
       <div class="field full"><button class="btn primary" style="align-self:flex-start">Zapisz ustawienia</button></div></form></div></div>
     <div class="stack">
@@ -72,6 +76,7 @@ export async function render(el) {
     e.preventDefault();
     try {
       state.settings = await put('/settings', readForm(form, FIELDS));
+      updateBrandTitle();
       toast('Zapisano ustawienia', 'ok');
     } catch (err) { toastError(err); }
   };

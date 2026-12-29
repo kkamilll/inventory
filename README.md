@@ -1,12 +1,22 @@
-# Inwentaryzacja
+# Invento
 
-System ewidencji i inwentaryzacji majątku firmy: sprzęt z kodami QR, wydania pracownikom z podpisem i protokołem, transfery między oddziałami, serwis, spisy z natury ze skanowaniem (także offline), materiały, licencje, raporty i powiadomienia e-mail.
+[![Testy](https://github.com/kkamilll/Inventory/actions/workflows/test.yml/badge.svg)](https://github.com/kkamilll/Inventory/actions/workflows/test.yml)
 
-Działa lokalnie bez konfiguracji (SQLite), a na hostingu z PostgreSQL.
+System ewidencji i inwentaryzacji majątku firmy: sprzęt z kodami QR, wydania pracownikom, serwis, spisy z natury i raporty.
 
-## Szybki start
+## Funkcje
 
-Wymagany [Node.js](https://nodejs.org/) 22.13+ (zalecany 24 LTS).
+- **Zasoby:** automatyczne numery, własne pola, gwarancje, leasing, etykiety QR, import i eksport CSV
+- **Wydania i zwroty:** termin zwrotu, podpis na ekranie, protokoły do druku lub PDF
+- **Inwentaryzacja:** skanowanie czytnikiem lub kamerą, także bez internetu, rozliczenie braków i nadwyżek
+- **Pozostałe:** transfery między oddziałami, serwis, materiały eksploatacyjne, licencje
+- **Raporty:** 13 zestawień, m.in. amortyzacja, leasingi, gwarancje, koszty serwisu
+- **Automatyzacja:** codzienne podsumowanie e-mail i kopie zapasowe
+- **Wygoda:** motyw jasny i ciemny, widok mobilny, instalacja na telefonie (PWA)
+
+## Uruchomienie
+
+Wymaga Node.js 22.13 lub nowszego.
 
 ```bash
 npm install
@@ -14,34 +24,44 @@ npm run seed   # opcjonalnie: dane demo
 npm start      # http://localhost:3000
 ```
 
-Logowanie: `admin@firma.pl` / `admin123`. Zmień hasło po pierwszym logowaniu.
-
-Dane demo zawierają też konta z innymi rolami: `it@firma.pl` / `it123456`, `ksiegowosc@firma.pl` / `ksieg123`, `spis@firma.pl` / `spis1234`, `podglad@firma.pl` / `podglad1`.
-
-## Funkcje
-
-- **Zasoby:** automatyczne numery, kategorie z własnymi polami, gwarancje, leasing, etykiety QR, import i eksport CSV, akcje zbiorcze
-- **Wydania i zwroty:** termin zwrotu, podpis na ekranie, protokoły do druku lub PDF
-- **Inwentaryzacja:** skanowanie czytnikiem lub kamerą, braki i nadwyżki, rozliczenie różnic, praca bez internetu
-- **Transfery, serwis, materiały eksploatacyjne, licencje** (z przypisaniami do osób i sprzętu)
-- **13 raportów:** m.in. amortyzacja, leasingi, gwarancje, koszty serwisu
-- **Automatyzacja:** codzienne podsumowanie e-mail z alertami, automatyczne kopie zapasowe
-- **Role i bezpieczeństwo:** 5 ról, dziennik zmian, CSP, ochrona CSRF, unieważnianie sesji
-- **Wygoda:** motyw jasny i ciemny, widok mobilny, instalacja jako aplikacja (PWA)
-
-## Komendy
-
 | Komenda | Opis |
-|---|---|
-| `npm start` | uruchomienie |
-| `npm run dev` | uruchomienie z automatycznym restartem po zmianach |
-| `npm test` | testy API |
-| `npm run seed` | **czyści bazę** i wgrywa dane demo (zablokowane przy `NODE_ENV=production`) |
-| `npm run create-admin -- email haslo` | tworzy administratora albo resetuje mu hasło |
+| --- | --- |
+| `npm run dev` | Uruchomienie z restartem po zmianach |
+| `npm test` | Testy API |
+| `npm run seed` | **Czyści bazę** i wgrywa dane demo (zablokowane w produkcji) |
+| `npm run create-admin -- email haslo` | Tworzy administratora albo resetuje mu hasło |
 
-## Dokumentacja
+Logowanie: `admin@firma.pl` / `admin123`, zmień hasło po pierwszym wejściu. Konta z danych demo:
 
-- [Wdrożenie na hosting i konfiguracja](docs/hosting.md)
-- [Bezpieczeństwo](docs/security.md)
+| Konto demo | Hasło |
+| --- | --- |
+| `it@firma.pl` | `it123456` |
+| `ksiegowosc@firma.pl` | `ksieg123` |
+| `spis@firma.pl` | `spis1234` |
+| `podglad@firma.pl` | `podglad1` |
 
-**Technologie:** Node.js (wbudowany `node:sqlite`), Express 5, PostgreSQL, frontend w czystym JavaScript bez kroku budowania.
+## Hosting
+
+Lokalnie działa na SQLite bez konfiguracji, na serwerze z PostgreSQL. Kroki i zmienne: [docs/hosting.md](docs/hosting.md).
+
+## Bezpieczeństwo
+
+5 ról, dziennik zmian, CSP, ochrona CSRF i unieważnianie sesji. Szczegóły: [docs/security.md](docs/security.md).
+
+## Budowa
+
+Node.js, Express 5, SQLite lub PostgreSQL, interfejs w czystym JavaScript bez kroku budowania.
+
+```
+server/    API, baza, zadania cykliczne
+public/    interfejs
+scripts/   dane demo, konto administratora
+docs/      hosting i bezpieczeństwo
+tests/     testy API
+```
+
+Plany rozwoju: [TODO.md](TODO.md).
+
+## Autor
+
+[Kamil](https://github.com/kkamilll)

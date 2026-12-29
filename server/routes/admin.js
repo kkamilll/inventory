@@ -103,7 +103,7 @@ r.delete('/users/:id', requirePerm('users.manage'), async (req, res) => {
 r.get('/settings', async (req, res) => res.json(await getSettings()));
 r.put('/settings', requirePerm('settings.manage'), async (req, res) => {
   for (const key of Object.keys(DEFAULT_SETTINGS)) {
-    if (key in (req.body || {})) await setSetting(key, String(req.body[key] ?? '').slice(0, 500));
+    if (key in (req.body || {})) await setSetting(key, String(req.body[key] ?? '').slice(0, 2000));
   }
   await logActivity(req, 'update', 'settings', null, 'Zmieniono ustawienia');
   res.json(await getSettings());

@@ -74,7 +74,7 @@ async function buildDigest() {
   const total = sections.reduce((n, [, rows]) => n + rows.length, 0);
   const link = s.app_url ? `<p><a href="${esc(s.app_url)}">Otwórz aplikację</a></p>` : '';
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111">
-    <h2 style="margin:0 0 4px">Inwentaryzacja — podsumowanie ${d(t)}</h2><p style="color:#555;margin:0 0 16px">${esc(s.company_name)}</p>
+    <h2 style="margin:0 0 4px">Invento — podsumowanie ${d(t)}</h2><p style="color:#555;margin:0 0 16px">${esc(s.company_name)}</p>
     ${total ? sections.map(([title, rows]) => `<h3 style="margin:18px 0 6px">${esc(title)} (${rows.length})</h3><ul>${rows.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`).join('')
     : '<p>Brak alertów — wszystko w porządku. ✅</p>'}${link}
     <p style="color:#888;font-size:12px">Wiadomość wygenerowana automatycznie. Ustawienia powiadomień: Ustawienia → Powiadomienia e-mail.</p></div>`;
@@ -93,7 +93,7 @@ async function runDigest({ force = false, user = SYSTEM } = {}) {
   const result = { total: digest.total, sent_to: [], employees: 0 };
   if (!to.length) throw Object.assign(new Error('Brak adresów odbiorców w ustawieniach powiadomień'), { status: 400 });
   if (digest.total || force) {
-    await sendMail({ to: to.join(', '), subject: `Inwentaryzacja: ${digest.total} alertów — ${s.company_name}`, html: digest.html, text: digest.text });
+    await sendMail({ to: to.join(', '), subject: `Invento: ${digest.total} alertów — ${s.company_name}`, html: digest.html, text: digest.text });
     result.sent_to = to;
   }
   // Przypomnienia dla pracowników o przeterminowanych zwrotach

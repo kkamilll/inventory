@@ -129,7 +129,7 @@ export function renderFields(fields, values = {}) {
 export function bindForm(form, fields) {
   for (const f of fields.filter((x) => x.filterBy)) {
     const sel = form.querySelector(`[name="${f.name}"]`);
-    const parent = form.querySelector(`[name="${f.filterBy}"]`);
+    const parent = form.querySelector(`[name="${f.filterParent || f.filterBy}"]`);
     if (!sel || !parent) continue;
     const apply = () => {
       for (const o of sel.options) {

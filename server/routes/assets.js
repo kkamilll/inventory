@@ -285,6 +285,7 @@ r.get('/labels', async (req, res) => {
   const rows = await db.all(`SELECT ${COLS} ${FROM} WHERE ${inList('a.id', list, p)} ORDER BY a.tag`, p);
   const settings = await getSettings();
   const size = ['small', 'medium', 'large'].includes(req.query.size) ? req.query.size : settings.label_size;
+  const layout = req.query.layout === 'thermal' ? 'thermal' : 'a4';
   const labels = await Promise.all(rows.map(async (a) => {
     const svg = await QRCode.toString(await qrText(a, settings), { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
     return `<div class="label"><div class="qr">${svg}</div><div class="txt">
@@ -292,23 +293,26 @@ r.get('/labels', async (req, res) => {
       <div class="nm">${esc(a.name)}</div>${a.serial ? `<div class="sn">SN: ${esc(a.serial)}</div>` : ''}</div></div>`;
   }));
   const dims = { small: ['48mm', '25mm'], medium: ['63mm', '34mm'], large: ['90mm', '50mm'] }[size];
+  const idsParam = esc(list.join(','));
   res.type('html').send(`<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><title>Etykiety (${rows.length})</title>
 <style>
-  @page { size: A4; margin: 8mm; }
+  @page { size: ${layout === 'thermal' ? `${dims[0]} ${dims[1]}` : 'A4'}; margin: ${layout === 'thermal' ? '0' : '8mm'}; }
   body { font-family: Arial, sans-serif; margin: 0; }
-  .bar { padding: 10px; background: #f1f5f9; display: flex; gap: 10px; align-items: center; font-size: 14px; }
-  .sheet { display: flex; flex-wrap: wrap; gap: 3mm; padding: 4mm; }
-  .label { width: ${dims[0]}; height: ${dims[1]}; border: 1px dashed #bbb; box-sizing: border-box; padding: 2mm; display: flex; gap: 2mm; overflow: hidden; page-break-inside: avoid; }
+  .bar { padding: 10px 14px; background: #f1f5f9; border-bottom: 1px solid #cbd5e1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+  .bar a { color: #2563eb; text-decoration: none; } .bar a.cur { font-weight: 700; text-decoration: underline; }
+  .sheet { ${layout === 'thermal' ? 'display: block; padding: 0;' : 'display: flex; flex-wrap: wrap; gap: 3mm; padding: 4mm;'} }
+  .label { width: ${dims[0]}; height: ${dims[1]}; border: 1px dashed #bbb; box-sizing: border-box; padding: 2mm; display: flex; gap: 2mm; overflow: hidden; page-break-inside: avoid; ${layout === 'thermal' ? 'break-after: page; page-break-after: always;' : ''} }
   .qr { height: 100%; aspect-ratio: 1; flex-shrink: 0; } .qr svg { width: 100%; height: 100%; }
   .txt { min-width: 0; display: flex; flex-direction: column; justify-content: center; }
   .co { font-size: 7pt; color: #555; text-transform: uppercase; }
   .tag { font-size: ${size === 'small' ? '9pt' : '12pt'}; font-weight: bold; font-family: monospace; }
   .nm { font-size: 8pt; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
   .sn { font-size: 7pt; color: #333; font-family: monospace; }
-  @media print { .bar { display: none; } .label { border-color: #eee; } }
+  @media print { .bar { display: none; } .label { border-color: ${layout === 'thermal' ? 'transparent' : '#eee'}; } }
 </style></head><body>
-<div class="bar"><script src="/js/print.js"></script><button data-print>🖨 Drukuj</button> Rozmiar:
-  ${['small', 'medium', 'large'].map((s) => `<a href="?ids=${esc(list.join(','))}&size=${s}">${{ small: 'mały', medium: 'średni', large: 'duży' }[s]}</a>`).join(' · ')}
+<div class="bar"><script src="/js/print.js"></script><button data-print>🖨 Drukuj</button>
+  <span>Rozmiar: ${['small', 'medium', 'large'].map((s) => `<a class="${size === s ? 'cur' : ''}" href="?ids=${idsParam}&size=${s}&layout=${layout}">${{ small: 'mały', medium: 'średni', large: 'duży' }[s]}</a>`).join(' · ')}</span>
+  <span>Układ: ${[['a4', 'Arkusz A4'], ['thermal', 'Drukarka termiczna']].map(([k, l]) => `<a class="${layout === k ? 'cur' : ''}" href="?ids=${idsParam}&size=${size}&layout=${k}">${l}</a>`).join(' · ')}</span>
   <span style="margin-left:auto">${rows.length} etykiet</span></div>
 <div class="sheet">${labels.join('')}</div></body></html>`);
 });

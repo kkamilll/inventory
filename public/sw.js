@@ -1,6 +1,6 @@
 // Service worker: instalowalna aplikacja + praca offline (np. inwentaryzacja w piwnicy bez zasięgu).
 // Strategia „najpierw sieć”: zawsze świeże dane i kod, a kopia z pamięci tylko gdy nie ma połączenia.
-const SHELL = 'inv-shell-v2';
+const SHELL = 'invento-shell-v3';
 const API = 'inv-api-v1';
 const FILES = [
   '/', '/index.html', '/css/app.css', '/icon.svg', '/manifest.webmanifest',

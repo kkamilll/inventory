@@ -55,6 +55,22 @@ function validatePassword(pw) {
 function issueToken(user) {
   return jwt.sign({ sub: user.id, tv: user.token_version || 0 }, config.jwtSecret, { expiresIn: `${config.sessionHours}h` });
 }
+function issueResetToken(user) {
+  return jwt.sign(
+    { sub: user.id, tv: user.token_version || 0, ph: String(user.password_hash || '').slice(-16), purpose: 'reset' },
+    config.jwtSecret,
+    { expiresIn: '30m' }
+  );
+}
+function verifyResetToken(token) {
+  try {
+    const p = jwt.verify(String(token || ''), config.jwtSecret);
+    if (p.purpose !== 'reset') throw new Error('bad purpose');
+    return p;
+  } catch {
+    throw new HttpError(400, 'Link do resetu hasła jest nieprawidłowy lub wygasł');
+  }
+}
 function setSessionCookie(res, token) {
   res.cookie(COOKIE, token, {
     httpOnly: true,
@@ -113,8 +129,11 @@ function csrf(req, res, next) {
   next(new HttpError(403, 'Brak nagłówka X-Requested-With'));
 }
 
-// Ogranicznik prób logowania (w pamięci).
+// Ogranicznik prób logowania (w pamięci): per IP oraz per konto (e-mail).
 const attempts = new Map();
+const accountAttempts = new Map();
+const LOCKOUT_MS = 15 * 60 * 1000;
+
 function loginLimiter(req, res, next) {
   const key = req.ip;
   const t = Date.now();
@@ -122,7 +141,7 @@ function loginLimiter(req, res, next) {
   if (a && a.reset > t && a.count >= 10) {
     return next(new HttpError(429, 'Zbyt wiele prób logowania. Spróbuj ponownie za kilka minut.'));
   }
-  if (!a || a.reset <= t) attempts.set(key, { count: 1, reset: t + 15 * 60 * 1000 });
+  if (!a || a.reset <= t) attempts.set(key, { count: 1, reset: t + LOCKOUT_MS });
   else a.count++;
   if (attempts.size > 10000) attempts.clear();
   next();
@@ -130,8 +149,27 @@ function loginLimiter(req, res, next) {
 function resetLoginLimiter(req) {
   attempts.delete(req.ip);
 }
+function checkAccountLockout(email) {
+  if (!email) return;
+  const a = accountAttempts.get(email);
+  if (a && a.reset > Date.now() && a.count >= 5) {
+    throw new HttpError(429, 'Konto tymczasowo zablokowane po zbyt wielu nieudanych próbach logowania. Spróbuj za 15 minut.');
+  }
+}
+function recordFailedLogin(email) {
+  if (!email) return;
+  const t = Date.now();
+  const a = accountAttempts.get(email);
+  if (!a || a.reset <= t) accountAttempts.set(email, { count: 1, reset: t + LOCKOUT_MS });
+  else a.count++;
+  if (accountAttempts.size > 10000) accountAttempts.clear();
+}
+function resetAccountLockout(email) {
+  if (email) accountAttempts.delete(email);
+}
 
 module.exports = {
-  ROLES, can, permissionsOf, hashPassword, verifyPassword, validatePassword, issueToken,
-  setSessionCookie, clearSessionCookie, authenticate, requirePerm, csrf, publicUser, loginLimiter, resetLoginLimiter,
+  ROLES, can, permissionsOf, hashPassword, verifyPassword, validatePassword, issueToken, issueResetToken, verifyResetToken,
+  setSessionCookie, clearSessionCookie, authenticate, requirePerm, csrf, publicUser,
+  loginLimiter, resetLoginLimiter, checkAccountLockout, recordFailedLogin, resetAccountLockout,
 };

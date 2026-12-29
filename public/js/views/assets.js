@@ -186,7 +186,6 @@ export async function list(el, ctx) {
     if (a === 'export') { const q = { ...f }; delete q.page; delete q.page_size; download('/assets/export.csv' + qs(q)); }
     if (a === 'import') importDialog(load);
     if (a === 'cols') columnsDialog(load);
-    if (a === 'clear') { location.hash = '#/assets'; }
   });
   el.querySelector('[data-act=clear]').onclick = () => { navigateClear(); };
   function navigateClear() { Object.assign(f, { q: '', status: '', category_id: '', branch_id: '', location_id: '', ownership: '', archived: '', employee_id: '', warranty: '', lease_ending: '', page: 1 }); list(el, { ...ctx, query: {} }); }
@@ -272,7 +271,7 @@ export async function detail(el, ctx) {
       <button class="btn" data-act="more">⋯ Więcej</button>
     </div></div>
 
-  <div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr)">
+  <div class="grid split-2-1">
     <div class="card"><div class="card-body"><dl class="props">
       ${prop('Kategoria', a.category_name ? `${esc(a.category_icon || '')} ${esc(a.category_name)}` : '')}
       ${prop('Producent', esc(a.manufacturer))}${prop('Model', esc(a.model))}${prop('Nr seryjny', a.serial ? `<span class="mono">${esc(a.serial)}</span>` : '')}

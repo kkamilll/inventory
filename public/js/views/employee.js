@@ -1,5 +1,5 @@
 // Karta pracownika: dane, aktualnie wydany sprzęt, historia.
-import { get, esc, can, date, money, dueBadge, statusBadge, openWindow } from '../core.js';
+import { get, esc, can, date, money, dueBadge, openWindow } from '../core.js';
 import { renderTable, bindTable } from '../ui.js';
 import { issueDialog, returnDialog, attachmentsPanel } from '../actions.js';
 
@@ -23,7 +23,7 @@ export async function render(el, ctx) {
       ${active.length ? '<button class="btn" data-act="proto">📄 Protokół (cały sprzęt)</button>' : ''}
       ${can('assignments.write') && active.length ? '<button class="btn" data-act="returnAll">↩ Zwrot całego sprzętu</button>' : ''}
     </div></div>
-  <div class="grid" style="grid-template-columns:minmax(240px,1fr) minmax(0,2.5fr)">
+  <div class="grid split-1-2">
     <div class="card"><div class="card-body"><dl class="props" style="grid-template-columns:110px 1fr">
       <dt>E-mail</dt><dd>${e.email ? `<a href="mailto:${esc(e.email)}">${esc(e.email)}</a>` : '—'}</dd>
       <dt>Telefon</dt><dd>${esc(e.phone || '—')}</dd><dt>Nr ewid.</dt><dd>${esc(e.employee_no || '—')}</dd>

@@ -223,3 +223,59 @@ test('klucz licencji niewidoczny dla roli „Podgląd”', async () => {
   assert.ok(list.length);
   assert.ok(list.every((l) => l.license_key === undefined && l.cost === undefined));
 });
+
+test('załączniki: wysyłka, ochrona przed XSS (HTML jako attachment), pobieranie i usuwanie', async () => {
+  await api('POST', '/api/auth/login', { email: 'admin@test.pl', password: 'admin-test-123' });
+  // nieprawidłowe parametry i pusty plik
+  assert.equal((await api('POST', '/api/attachments?entity=bad&entity_id=1', 'x', { raw: true })).status, 400);
+  assert.equal((await api('POST', `/api/attachments?entity=assets&entity_id=${asset.id}&name=empty.txt`, '', { raw: true })).status, 400);
+  // plik HTML nie może być serwowany jako text/html inline
+  const up = await api('POST', `/api/attachments?entity=assets&entity_id=${asset.id}&name=test.html`, '<h1>hi</h1>', { raw: true, headers: { 'Content-Type': 'text/html' } });
+  assert.equal(up.status, 201);
+  const fileRes = await fetch(base + `/api/attachments/${up.data.id}/file`, { headers: { Cookie: cookie } });
+  assert.equal(fileRes.status, 200);
+  assert.equal(fileRes.headers.get('content-type'), 'application/octet-stream');
+  assert.match(fileRes.headers.get('content-disposition'), /^attachment;/);
+  const list = (await api('GET', `/api/attachments?entity=assets&entity_id=${asset.id}`)).data;
+  assert.equal(list.length, 1);
+  assert.equal((await api('DELETE', `/api/attachments/${up.data.id}`)).status, 200);
+  assert.equal((await api('GET', `/api/attachments/${up.data.id}/file`)).status, 404);
+});
+
+test('etykiety QR (A4 / drukarka termiczna) i własna treść oświadczenia na protokole', async () => {
+  await api('POST', '/api/auth/login', { email: 'admin@test.pl', password: 'admin-test-123' });
+  const a4 = await api('GET', `/api/assets/labels?ids=${asset.id}&size=small&layout=a4`);
+  assert.equal(a4.status, 200);
+  assert.match(a4.data, /@page \{ size: A4;/);
+  const thermal = await api('GET', `/api/assets/labels?ids=${asset.id}&size=medium&layout=thermal`);
+  assert.equal(thermal.status, 200);
+  assert.match(thermal.data, /@page \{ size: 63mm 34mm; margin: 0; \}/);
+
+  await api('PUT', '/api/settings', { protocol_statement_out: 'Własne oświadczenie firmowe XYZ.' });
+  const asg = (await api('GET', '/api/assignments?status=all')).data[0];
+  const proto = await api('GET', `/api/assignments/protocol?ids=${asg.id}`);
+  assert.equal(proto.status, 200);
+  assert.match(proto.data, /Własne oświadczenie firmowe XYZ\./);
+});
+
+test('reset hasła (jednorazowy token) oraz blokada konta po 5 nieudanych próbach', async () => {
+  await api('POST', '/api/auth/login', { email: 'admin@test.pl', password: 'admin-test-123' });
+  const u = (await api('POST', '/api/users', { email: 'lock@test.pl', name: 'Lock User', role: 'viewer', password: 'lock-user-123' })).data;
+  assert.equal((await api('POST', '/api/auth/forgot-password', { email: 'lock@test.pl' })).status, 400); // brak SMTP
+
+  // Jednorazowy token resetu hasła
+  const { db } = require('../server/db');
+  const { issueResetToken } = require('../server/auth');
+  const dbUser = await db.get('SELECT * FROM users WHERE id = ?', [u.id]);
+  const token = issueResetToken(dbUser);
+  assert.equal((await api('POST', '/api/auth/reset-password', { token: 'zly-token', password: 'new-pass-123' })).status, 400);
+  assert.equal((await api('POST', '/api/auth/reset-password', { token, password: 'new-pass-123' })).status, 200);
+  // Powtórne użycie tego samego tokenu jest odrzucane
+  assert.equal((await api('POST', '/api/auth/reset-password', { token, password: 'new-pass-456' })).status, 400);
+
+  // 5 nieudanych prób logowania blokuje konto (429)
+  for (let i = 0; i < 5; i++) {
+    assert.equal((await api('POST', '/api/auth/login', { email: 'lock@test.pl', password: 'zle-haslo' })).status, 401);
+  }
+  assert.equal((await api('POST', '/api/auth/login', { email: 'lock@test.pl', password: 'new-pass-123' })).status, 429);
+});

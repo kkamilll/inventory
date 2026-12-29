@@ -127,6 +127,8 @@ const DEFAULT_SETTINGS = {
   backup_enabled: '1',
   backup_hour: '2',
   backup_keep: '14',
+  protocol_statement_out: 'Pracownik potwierdza odbiór sprzętu w stanie opisanym powyżej i zobowiązuje się do używania go zgodnie z przeznaczeniem, dbałości o jego stan oraz zwrotu na każde wezwanie pracodawcy lub w razie ustania stosunku pracy.',
+  protocol_statement_in: 'Strony potwierdzają zwrot wyżej wymienionego sprzętu w stanie opisanym powyżej.',
 };
 
 // ---------- CSV ----------

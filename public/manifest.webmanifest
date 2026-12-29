@@ -1,6 +1,6 @@
 {
-  "name": "Inwentaryzacja",
-  "short_name": "Inwentarz",
+  "name": "Invento",
+  "short_name": "Invento",
   "description": "Ewidencja i inwentaryzacja majątku firmy",
   "start_url": "/",
   "scope": "/",

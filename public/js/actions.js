@@ -111,7 +111,7 @@ export function transferDialog({ assets = [], onDone } = {}) {
     fields: [
       { type: 'html', html: '<div class="picker"></div>' },
       { name: 'to_branch_id', label: 'Oddział docelowy', ref: 'branches', required: true },
-      { name: 'to_location_id', label: 'Lokalizacja docelowa', ref: 'locations', filterBy: 'branch_id', emptyLabel: '(dowolna)' },
+      { name: 'to_location_id', label: 'Lokalizacja docelowa', ref: 'locations', filterBy: 'branch_id', filterParent: 'to_branch_id', emptyLabel: '(dowolna)' },
       { name: 'carrier', label: 'Przewoźnik / kurier', placeholder: 'np. InPost, kierowca firmowy' },
       { name: 'tracking_no', label: 'Nr przesyłki' },
       { name: 'sent_at', label: 'Data wysyłki', type: 'date', default: today() },
@@ -120,11 +120,6 @@ export function transferDialog({ assets = [], onDone } = {}) {
     ],
     afterRender: (form) => {
       getIds = assetPicker(form.querySelector('.picker'), { status: 'available,reserved,repair', initial: assets });
-      // lokalizacje filtrowane wg wybranego oddziału docelowego
-      const b = form.querySelector('[name=to_branch_id]');
-      const l = form.querySelector('[name=to_location_id]');
-      const apply = () => { for (const o of l.options) if (o.value) o.hidden = o.dataset.parent !== b.value; if (l.selectedOptions[0]?.hidden) l.value = ''; };
-      b.addEventListener('change', apply); apply();
     },
     onSubmit: async (d) => {
       const ids = getIds();

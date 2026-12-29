@@ -1,6 +1,6 @@
 {
-  "name": "inventory",
-  "version": "2.0.0",
+  "name": "invento",
+  "version": "2.1.0",
   "description": "System inwentaryzacji i ewidencji majątku — sprzęt, wydania, transfery, serwis, spisy z natury, materiały i licencje",
   "main": "server/index.js",
   "private": true,

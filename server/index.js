@@ -72,7 +72,7 @@ if (require.main === module) {
     .then((app) => {
       startScheduler();
       const server = app.listen(config.port, config.host, () => {
-        console.log(`\n  Inwentaryzacja działa (${db.describe})`);
+        console.log(`\n  Invento działa (${db.describe})`);
         console.log(`  → http://localhost:${config.port}`);
         if (config.host === '0.0.0.0') {
           for (const list of Object.values(os.networkInterfaces())) {

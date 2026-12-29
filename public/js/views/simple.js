@@ -1,8 +1,6 @@
 // Proste listy CRUD: pracownicy, oddziały, lokalizacje, kategorie, dostawcy, licencje, użytkownicy.
-import { state, get, post, put, del, esc, safeColor, can, qs, date, datetime, money, num, expiryBadge, SUPPLIER_KIND, BILLING, invalidateLookups, loadLookups, download } from '../core.js';
+import { state, get, post, put, del, esc, safeColor, can, qs, date, datetime, money, expiryBadge, SUPPLIER_KIND, BILLING, invalidateLookups, loadLookups, download } from '../core.js';
 import { renderTable, bindTable, debounce, options, formModal, confirmDialog, toast, toastError, modal, renderFields, readForm } from '../ui.js';
-
-const yes = (v) => (v ? '✔' : '');
 
 const CONFIGS = {
   employees: {

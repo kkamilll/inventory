@@ -163,9 +163,7 @@ ${rows.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.tag)}</b></td><td>${es
 <td>${esc(x.serial || '')}</td><td>${esc(COND_LABELS[isReturn ? x.condition_in : x.condition_out] || '')}</td>${isReturn ? '' : `<td>${esc(x.due_at || 'bezterminowo')}</td>`}</tr>`).join('')}
 </tbody></table>
 ${rows.some((x) => (isReturn ? x.notes_in : x.notes_out)) ? `<p><b>Uwagi:</b> ${rows.map((x) => esc(isReturn ? x.notes_in : x.notes_out)).filter(Boolean).join('; ')}</p>` : ''}
-<p class="muted">${isReturn
-    ? 'Strony potwierdzają zwrot wyżej wymienionego sprzętu w stanie opisanym powyżej.'
-    : 'Pracownik potwierdza odbiór sprzętu w stanie opisanym powyżej i zobowiązuje się do używania go zgodnie z przeznaczeniem, dbałości o jego stan oraz zwrotu na każde wezwanie pracodawcy lub w razie ustania stosunku pracy.'}</p>
+<p class="muted">${esc(isReturn ? s.protocol_statement_in : s.protocol_statement_out).replace(/\n/g, '<br>')}</p>
 ${(() => { const sig = rows.map((x) => (isReturn ? x.signature_in : x.signature_out)).find(Boolean);
   return sig ? `<div style="display:flex;justify-content:flex-end;margin-top:30px"><img src="${esc(sig)}" alt="Podpis pracownika" style="width:40%;max-height:90px;object-fit:contain"></div>` : ''; })()}
 <div class="sign" ${rows.some((x) => (isReturn ? x.signature_in : x.signature_out)) ? 'style="margin-top:4px"' : ''}><div>${isReturn ? 'Przyjmujący' : 'Wydający'} (${esc(req.user.name)})</div><div>${isReturn ? 'Zwracający' : 'Odbierający'} (pracownik)</div></div>
